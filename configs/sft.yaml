@@ -55,7 +55,7 @@ training:
 
   logging_steps: 10
   save_steps: 100
-  save_total_limit: 3         # keep only the 3 newest checkpoints on Drive (each holds LoRA + optimizer state)
+  save_total_limit: 10        # keep all ~7 checkpoints: the best SFT checkpoint is picked later by validation species accuracy
   eval_steps: 100             # eval loss on sft_val.jsonl; 600 images, roughly 1-2 min each time
   dataloader_num_workers: 2
 

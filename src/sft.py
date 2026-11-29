@@ -8,7 +8,7 @@ Usage (from the repo root, on Colab):
     python src/sft.py --config configs/sft.yaml --limit 20   # quick test: 20 images, 20 steps
 
 Design choices (see configs/sft.yaml for the values):
-  * bf16 weights + bf16 LoRA, no quantization.
+  * bf16 base weights + fp32 LoRA adapters (bf16 compute), no quantization.
   * LoRA only on the language model's attention and MLP projections; vision tower and
     projector ("merger") stay frozen. We print every trainable parameter to prove it.
   * Loss only on the answer tokens (+ the <|im_end|> that ends the answer).
@@ -228,10 +228,10 @@ def check_trainable_parameters(model, output_dir):
     if len(trainable_names) != expected:
         raise RuntimeError(f"Expected {expected} LoRA tensors ({num_layers} layers x 7 x 2), "
                            f"found {len(trainable_names)}")
-    # 4) bf16 LoRA as required.
-    if dtypes != {torch.bfloat16}:
-        raise RuntimeError(f"LoRA weights should be bf16, found {dtypes}")
-    print("[trainable] OK: only language-model LoRA weights (bf16) are trainable; vision is frozen.")
+    # 4) fp32 LoRA adapters (the frozen base model stays bf16).
+    if dtypes != {torch.float32}:
+        raise RuntimeError(f"LoRA weights should be fp32, found {dtypes}")
+    print("[trainable] OK: only language-model LoRA weights (fp32) are trainable; vision is frozen.")
 
 
 # ---------------------------------------------------------------------------
@@ -388,9 +388,10 @@ def main():
     for param in model.parameters():
         param.requires_grad = False
 
-    # Gradient checkpointing: recompute activations in backward instead of storing them.
-    # use_reentrant=False is the recommended mode and works when the inputs don't require grad.
-    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    # Gradient checkpointing (recompute activations in backward instead of storing them) is
+    # enabled by the Trainer via TrainingArguments(gradient_checkpointing=True, use_reentrant=False).
+    # enable_input_require_grads() makes the embedding output require grad, so gradients can flow
+    # through the checkpointed layers even though the embeddings themselves are frozen.
     model.enable_input_require_grads()
 
     lora_config = LoraConfig(
@@ -401,8 +402,10 @@ def main():
         bias="none",
         task_type="CAUSAL_LM",
     )
-    # autocast_adapter_dtype=False keeps the LoRA weights in bf16 (PEFT's default upcasts them to fp32).
-    model = get_peft_model(model, lora_config, autocast_adapter_dtype=False)
+    # Base weights stay bf16 and compute runs in bf16 (bf16=True in TrainingArguments), but the LoRA
+    # adapters are fp32: PEFT's default (autocast_adapter_dtype=True) upcasts them, so small Adam
+    # updates are not rounded away as they would be in bf16.
+    model = get_peft_model(model, lora_config)
     check_trainable_parameters(model, output_dir)
 
     # --- Schedule ------------------------------------------------------------------------
