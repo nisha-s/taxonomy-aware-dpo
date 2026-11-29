@@ -41,6 +41,20 @@ def default_checkpoints(sft_output_dir):
     return found
 
 
+def resolve_checkpoints(names_or_paths, sft_output_dir):
+    """Full checkpoint paths. A bare name ("checkpoint-100", "final") is joined to the sft output_dir;
+    anything with a "/" is used as given. Fails before any merging if one has no adapter."""
+    resolved = []
+    for ckpt in names_or_paths:
+        path = ckpt if os.sep in ckpt else os.path.join(sft_output_dir, ckpt)
+        if not os.path.exists(os.path.join(path, "adapter_config.json")):
+            found = [os.path.basename(p) for p in default_checkpoints(sft_output_dir)]
+            raise FileNotFoundError(f"{ckpt!r} -> {path} has no adapter_config.json. "
+                                    f"Checkpoints in {sft_output_dir}: {found}")
+        resolved.append(path)
+    return resolved
+
+
 def run(cmd):
     print("[select] running:", " ".join(cmd), flush=True)
     subprocess.run(cmd, cwd=REPO_ROOT, check=True)
@@ -50,7 +64,8 @@ def main():
     parser = argparse.ArgumentParser(description="Choose the SFT checkpoint by val species accuracy.")
     parser.add_argument("--config", default="configs/eval.yaml")
     parser.add_argument("--checkpoints", nargs="+", default=None,
-                        help="checkpoint dirs (default: every checkpoint-* and final in the sft output_dir)")
+                        help="checkpoint names (checkpoint-100, final) or dirs "
+                             "(default: every checkpoint-* and final in the sft output_dir)")
     parser.add_argument("--backend", default=None, choices=["vllm", "hf"])
     parser.add_argument("--limit", type=int, default=None, help="first N val images only (quick test)")
     args = parser.parse_args()
@@ -58,9 +73,12 @@ def main():
     config = load_config(args.config)
     paths = config["paths"]
     sft_config = load_config(config["sft_config"])
-    checkpoints = args.checkpoints or default_checkpoints(sft_config["paths"]["output_dir"])
+    sft_output_dir = sft_config["paths"]["output_dir"]
+    checkpoints = args.checkpoints or default_checkpoints(sft_output_dir)
     if not checkpoints:
-        raise FileNotFoundError(f"No checkpoints found in {sft_config['paths']['output_dir']}")
+        raise FileNotFoundError(f"No checkpoints found in {sft_output_dir}")
+    # merge.py only takes "latest", "final" or a full path, so always pass full paths
+    checkpoints = resolve_checkpoints(checkpoints, sft_output_dir)
     print(f"[select] {len(checkpoints)} checkpoints: {checkpoints}")
 
     expected_rows = len(split_image_ids(paths["splits"], SPLIT, args.limit))
