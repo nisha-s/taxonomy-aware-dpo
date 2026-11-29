@@ -19,7 +19,11 @@ import json
 import os
 import sys
 
-import torch
+# before vllm is imported: its engine subprocess can't re-init cuda after a fork.
+# modal's eval image sets this too
+os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
+
+import torch  # noqa: E402
 
 # src/ on the path so `common` and `eval.metrics` import when this runs as src/eval/infer.py
 SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

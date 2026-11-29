@@ -69,6 +69,8 @@ image = with_repo(
 eval_image = with_repo(
     modal.Image.debian_slim(python_version="3.11")
     .pip_install_from_requirements(str(LOCAL_REPO / "requirements-eval.txt"))
+    # vllm's engine subprocess can't re-init cuda after a fork
+    .env({"VLLM_WORKER_MULTIPROC_METHOD": "spawn"})
 )
 
 
