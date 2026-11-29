@@ -6,3 +6,11 @@ transformers==5.24.1
 peft==0.22.0
 accelerate==1.16.0
 pyyaml
+# Task B (features, classifier, DPO, analysis). trl and datasets pinned: the DPO script was tested with these,
+# and TRL's vision-DPO API changes between releases.
+trl==1.19.0
+datasets==5.2.0
+numpy
+scikit-learn
+matplotlib
+tqdm

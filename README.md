@@ -18,6 +18,11 @@ LoRA fine-tuning of Qwen2.5-VL-3B-Instruct to output a bird's taxonomic path
 - `tests/`: metrics unit tests
 - `modal_app.py`: `prepare_data`, `train`, `merge`, `select_checkpoint`, `evaluate`
 - `requirements-eval.txt`: eval image (vllm pins its own torch/transformers)
+- `src/train/dpo.py`: the one DPO script for all three variants
+- `src/features/`, `src/classifier/`: vision-encoder features and the cross-fit classifier whose scores the pairs were built from
+- `src/analysis/`: tree-distance chart and distant-mistake table
+- `modal_app.py`: `prepare_data`, `train`, `merge`, `dpo`
+- `docs/task_b.md`: Task B notes (features, classifier, DPO settings, results so far)
 
 ## Shared contracts
 
@@ -92,3 +97,24 @@ python -m unittest discover -s tests -v
 
 `--limit` runs write `{tag}_limit{N}__...` so they never overwrite a full run.
 In the `--limit 20` run check `image tokens ...: hf N, vllm N` match and the first output looks like a path.
+
+## How to run DPO on Modal
+
+Needs `/vol/ckpt/sft_merged` (from `merge` above) and `prepare_data` (copies `pairs/` to the volume). All three
+runs use the same script and settings; only `--variant` changes. Each run writes its own `/vol/ckpt/<name>/`,
+so different runs can go at the same time. Rerun the same command to resume.
+
+```bash
+# LR check: DPO-random only, 150 steps at each LR. Pick the LR on val accuracy, use it for all three runs
+modal run --detach modal_app.py::dpo --variant random --lr 5e-6 --max-steps 150 --name lrcheck_random_lr5e-6
+modal run --detach modal_app.py::dpo --variant random --lr 5e-5 --max-steps 150 --name lrcheck_random_lr5e-5
+
+# full runs (675 steps, ~2 h each), written to /vol/ckpt/dpo_{variant}_s42
+modal run --detach modal_app.py::dpo --variant visual --lr <picked lr>
+
+# progress, and the results back to your machine
+modal volume get tadpo-vol /ckpt/dpo_visual_s42/log.jsonl -
+modal volume get tadpo-vol /ckpt/dpo_visual_s42 ./dpo_visual_s42
+```
+
+Checkpoints are LoRA adapters on top of `sft_merged`: load with `PeftModel.from_pretrained(sft_model, ckpt_dir)`.
