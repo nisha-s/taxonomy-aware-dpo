@@ -1,0 +1,1943 @@
+[
+  {
+    "class_id": 1,
+    "species": "Black-footed Albatross",
+    "genus": "Phoebastria",
+    "family": "Diomedeidae",
+    "order": "Procellariiformes",
+    "aliases": [
+      "Black footed Albatross"
+    ],
+    "cub_folder": "001.Black_footed_Albatross"
+  },
+  {
+    "class_id": 2,
+    "species": "Laysan Albatross",
+    "genus": "Phoebastria",
+    "family": "Diomedeidae",
+    "order": "Procellariiformes",
+    "aliases": [],
+    "cub_folder": "002.Laysan_Albatross"
+  },
+  {
+    "class_id": 3,
+    "species": "Sooty Albatross",
+    "genus": "Phoebetria",
+    "family": "Diomedeidae",
+    "order": "Procellariiformes",
+    "aliases": [],
+    "cub_folder": "003.Sooty_Albatross"
+  },
+  {
+    "class_id": 4,
+    "species": "Groove-billed Ani",
+    "genus": "Crotophaga",
+    "family": "Cuculidae",
+    "order": "Cuculiformes",
+    "aliases": [
+      "Groove billed Ani"
+    ],
+    "cub_folder": "004.Groove_billed_Ani"
+  },
+  {
+    "class_id": 5,
+    "species": "Crested Auklet",
+    "genus": "Aethia",
+    "family": "Alcidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "005.Crested_Auklet"
+  },
+  {
+    "class_id": 6,
+    "species": "Least Auklet",
+    "genus": "Aethia",
+    "family": "Alcidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "006.Least_Auklet"
+  },
+  {
+    "class_id": 7,
+    "species": "Parakeet Auklet",
+    "genus": "Aethia",
+    "family": "Alcidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "007.Parakeet_Auklet"
+  },
+  {
+    "class_id": 8,
+    "species": "Rhinoceros Auklet",
+    "genus": "Cerorhinca",
+    "family": "Alcidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "008.Rhinoceros_Auklet"
+  },
+  {
+    "class_id": 9,
+    "species": "Brewer Blackbird",
+    "genus": "Euphagus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "009.Brewer_Blackbird"
+  },
+  {
+    "class_id": 10,
+    "species": "Red-winged Blackbird",
+    "genus": "Agelaius",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Red winged Blackbird"
+    ],
+    "cub_folder": "010.Red_winged_Blackbird"
+  },
+  {
+    "class_id": 11,
+    "species": "Rusty Blackbird",
+    "genus": "Euphagus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "011.Rusty_Blackbird"
+  },
+  {
+    "class_id": 12,
+    "species": "Yellow-headed Blackbird",
+    "genus": "Xanthocephalus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Yellow headed Blackbird"
+    ],
+    "cub_folder": "012.Yellow_headed_Blackbird"
+  },
+  {
+    "class_id": 13,
+    "species": "Bobolink",
+    "genus": "Dolichonyx",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "013.Bobolink"
+  },
+  {
+    "class_id": 14,
+    "species": "Indigo Bunting",
+    "genus": "Passerina",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "014.Indigo_Bunting"
+  },
+  {
+    "class_id": 15,
+    "species": "Lazuli Bunting",
+    "genus": "Passerina",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "015.Lazuli_Bunting"
+  },
+  {
+    "class_id": 16,
+    "species": "Painted Bunting",
+    "genus": "Passerina",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "016.Painted_Bunting"
+  },
+  {
+    "class_id": 17,
+    "species": "Cardinal",
+    "genus": "Cardinalis",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "017.Cardinal"
+  },
+  {
+    "class_id": 18,
+    "species": "Spotted Catbird",
+    "genus": "Ailuroedus",
+    "family": "Ptilonorhynchidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "018.Spotted_Catbird"
+  },
+  {
+    "class_id": 19,
+    "species": "Gray Catbird",
+    "genus": "Dumetella",
+    "family": "Mimidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "019.Gray_Catbird"
+  },
+  {
+    "class_id": 20,
+    "species": "Yellow-breasted Chat",
+    "genus": "Icteria",
+    "family": "Icteriidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Yellow breasted Chat"
+    ],
+    "cub_folder": "020.Yellow_breasted_Chat"
+  },
+  {
+    "class_id": 21,
+    "species": "Eastern Towhee",
+    "genus": "Pipilo",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "021.Eastern_Towhee"
+  },
+  {
+    "class_id": 22,
+    "species": "Chuck-will's-widow",
+    "genus": "Antrostomus",
+    "family": "Caprimulgidae",
+    "order": "Caprimulgiformes",
+    "aliases": [
+      "Chuck will Widow",
+      "Chuck will's Widow",
+      "Chuck will's widow"
+    ],
+    "cub_folder": "022.Chuck_will_Widow"
+  },
+  {
+    "class_id": 23,
+    "species": "Brandt's Cormorant",
+    "genus": "Phalacrocorax",
+    "family": "Phalacrocoracidae",
+    "order": "Suliformes",
+    "aliases": [
+      "Brandt Cormorant"
+    ],
+    "cub_folder": "023.Brandt_Cormorant"
+  },
+  {
+    "class_id": 24,
+    "species": "Red-faced Cormorant",
+    "genus": "Phalacrocorax",
+    "family": "Phalacrocoracidae",
+    "order": "Suliformes",
+    "aliases": [
+      "Red faced Cormorant"
+    ],
+    "cub_folder": "024.Red_faced_Cormorant"
+  },
+  {
+    "class_id": 25,
+    "species": "Pelagic Cormorant",
+    "genus": "Phalacrocorax",
+    "family": "Phalacrocoracidae",
+    "order": "Suliformes",
+    "aliases": [],
+    "cub_folder": "025.Pelagic_Cormorant"
+  },
+  {
+    "class_id": 26,
+    "species": "Bronzed Cowbird",
+    "genus": "Molothrus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "026.Bronzed_Cowbird"
+  },
+  {
+    "class_id": 27,
+    "species": "Shiny Cowbird",
+    "genus": "Molothrus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "027.Shiny_Cowbird"
+  },
+  {
+    "class_id": 28,
+    "species": "Brown Creeper",
+    "genus": "Certhia",
+    "family": "Certhiidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "028.Brown_Creeper"
+  },
+  {
+    "class_id": 29,
+    "species": "American Crow",
+    "genus": "Corvus",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "029.American_Crow"
+  },
+  {
+    "class_id": 30,
+    "species": "Fish Crow",
+    "genus": "Corvus",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "030.Fish_Crow"
+  },
+  {
+    "class_id": 31,
+    "species": "Black-billed Cuckoo",
+    "genus": "Coccyzus",
+    "family": "Cuculidae",
+    "order": "Cuculiformes",
+    "aliases": [
+      "Black billed Cuckoo"
+    ],
+    "cub_folder": "031.Black_billed_Cuckoo"
+  },
+  {
+    "class_id": 32,
+    "species": "Mangrove Cuckoo",
+    "genus": "Coccyzus",
+    "family": "Cuculidae",
+    "order": "Cuculiformes",
+    "aliases": [],
+    "cub_folder": "032.Mangrove_Cuckoo"
+  },
+  {
+    "class_id": 33,
+    "species": "Yellow-billed Cuckoo",
+    "genus": "Coccyzus",
+    "family": "Cuculidae",
+    "order": "Cuculiformes",
+    "aliases": [
+      "Yellow billed Cuckoo"
+    ],
+    "cub_folder": "033.Yellow_billed_Cuckoo"
+  },
+  {
+    "class_id": 34,
+    "species": "Gray-crowned Rosy-Finch",
+    "genus": "Leucosticte",
+    "family": "Fringillidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Gray crowned Rosy Finch"
+    ],
+    "cub_folder": "034.Gray_crowned_Rosy_Finch"
+  },
+  {
+    "class_id": 35,
+    "species": "Purple Finch",
+    "genus": "Haemorhous",
+    "family": "Fringillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "035.Purple_Finch"
+  },
+  {
+    "class_id": 36,
+    "species": "Northern Flicker",
+    "genus": "Colaptes",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [],
+    "cub_folder": "036.Northern_Flicker"
+  },
+  {
+    "class_id": 37,
+    "species": "Acadian Flycatcher",
+    "genus": "Empidonax",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "037.Acadian_Flycatcher"
+  },
+  {
+    "class_id": 38,
+    "species": "Great Crested Flycatcher",
+    "genus": "Myiarchus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "038.Great_Crested_Flycatcher"
+  },
+  {
+    "class_id": 39,
+    "species": "Least Flycatcher",
+    "genus": "Empidonax",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "039.Least_Flycatcher"
+  },
+  {
+    "class_id": 40,
+    "species": "Olive-sided Flycatcher",
+    "genus": "Contopus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Olive sided Flycatcher"
+    ],
+    "cub_folder": "040.Olive_sided_Flycatcher"
+  },
+  {
+    "class_id": 41,
+    "species": "Scissor-tailed Flycatcher",
+    "genus": "Tyrannus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Scissor tailed Flycatcher"
+    ],
+    "cub_folder": "041.Scissor_tailed_Flycatcher"
+  },
+  {
+    "class_id": 42,
+    "species": "Vermilion Flycatcher",
+    "genus": "Pyrocephalus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "042.Vermilion_Flycatcher"
+  },
+  {
+    "class_id": 43,
+    "species": "Yellow-bellied Flycatcher",
+    "genus": "Empidonax",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Yellow bellied Flycatcher"
+    ],
+    "cub_folder": "043.Yellow_bellied_Flycatcher"
+  },
+  {
+    "class_id": 44,
+    "species": "Frigatebird",
+    "genus": "Fregata",
+    "family": "Fregatidae",
+    "order": "Suliformes",
+    "aliases": [],
+    "cub_folder": "044.Frigatebird"
+  },
+  {
+    "class_id": 45,
+    "species": "Northern Fulmar",
+    "genus": "Fulmarus",
+    "family": "Procellariidae",
+    "order": "Procellariiformes",
+    "aliases": [],
+    "cub_folder": "045.Northern_Fulmar"
+  },
+  {
+    "class_id": 46,
+    "species": "Gadwall",
+    "genus": "Mareca",
+    "family": "Anatidae",
+    "order": "Anseriformes",
+    "aliases": [],
+    "cub_folder": "046.Gadwall"
+  },
+  {
+    "class_id": 47,
+    "species": "American Goldfinch",
+    "genus": "Spinus",
+    "family": "Fringillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "047.American_Goldfinch"
+  },
+  {
+    "class_id": 48,
+    "species": "European Goldfinch",
+    "genus": "Carduelis",
+    "family": "Fringillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "048.European_Goldfinch"
+  },
+  {
+    "class_id": 49,
+    "species": "Boat-tailed Grackle",
+    "genus": "Quiscalus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Boat tailed Grackle"
+    ],
+    "cub_folder": "049.Boat_tailed_Grackle"
+  },
+  {
+    "class_id": 50,
+    "species": "Eared Grebe",
+    "genus": "Podiceps",
+    "family": "Podicipedidae",
+    "order": "Podicipediformes",
+    "aliases": [],
+    "cub_folder": "050.Eared_Grebe"
+  },
+  {
+    "class_id": 51,
+    "species": "Horned Grebe",
+    "genus": "Podiceps",
+    "family": "Podicipedidae",
+    "order": "Podicipediformes",
+    "aliases": [],
+    "cub_folder": "051.Horned_Grebe"
+  },
+  {
+    "class_id": 52,
+    "species": "Pied-billed Grebe",
+    "genus": "Podilymbus",
+    "family": "Podicipedidae",
+    "order": "Podicipediformes",
+    "aliases": [
+      "Pied billed Grebe"
+    ],
+    "cub_folder": "052.Pied_billed_Grebe"
+  },
+  {
+    "class_id": 53,
+    "species": "Western Grebe",
+    "genus": "Aechmophorus",
+    "family": "Podicipedidae",
+    "order": "Podicipediformes",
+    "aliases": [],
+    "cub_folder": "053.Western_Grebe"
+  },
+  {
+    "class_id": 54,
+    "species": "Blue Grosbeak",
+    "genus": "Passerina",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "054.Blue_Grosbeak"
+  },
+  {
+    "class_id": 55,
+    "species": "Evening Grosbeak",
+    "genus": "Hesperiphona",
+    "family": "Fringillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "055.Evening_Grosbeak"
+  },
+  {
+    "class_id": 56,
+    "species": "Pine Grosbeak",
+    "genus": "Pinicola",
+    "family": "Fringillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "056.Pine_Grosbeak"
+  },
+  {
+    "class_id": 57,
+    "species": "Rose-breasted Grosbeak",
+    "genus": "Pheucticus",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Rose breasted Grosbeak"
+    ],
+    "cub_folder": "057.Rose_breasted_Grosbeak"
+  },
+  {
+    "class_id": 58,
+    "species": "Pigeon Guillemot",
+    "genus": "Cepphus",
+    "family": "Alcidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "058.Pigeon_Guillemot"
+  },
+  {
+    "class_id": 59,
+    "species": "California Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "059.California_Gull"
+  },
+  {
+    "class_id": 60,
+    "species": "Glaucous-winged Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Glaucous winged Gull"
+    ],
+    "cub_folder": "060.Glaucous_winged_Gull"
+  },
+  {
+    "class_id": 61,
+    "species": "Heermann's Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Heermann Gull"
+    ],
+    "cub_folder": "061.Heermann_Gull"
+  },
+  {
+    "class_id": 62,
+    "species": "Herring Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "062.Herring_Gull"
+  },
+  {
+    "class_id": 63,
+    "species": "Ivory Gull",
+    "genus": "Pagophila",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "063.Ivory_Gull"
+  },
+  {
+    "class_id": 64,
+    "species": "Ring-billed Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Ring billed Gull"
+    ],
+    "cub_folder": "064.Ring_billed_Gull"
+  },
+  {
+    "class_id": 65,
+    "species": "Slaty-backed Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Slaty backed Gull"
+    ],
+    "cub_folder": "065.Slaty_backed_Gull"
+  },
+  {
+    "class_id": 66,
+    "species": "Western Gull",
+    "genus": "Larus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "066.Western_Gull"
+  },
+  {
+    "class_id": 67,
+    "species": "Anna's Hummingbird",
+    "genus": "Calypte",
+    "family": "Trochilidae",
+    "order": "Apodiformes",
+    "aliases": [
+      "Anna Hummingbird"
+    ],
+    "cub_folder": "067.Anna_Hummingbird"
+  },
+  {
+    "class_id": 68,
+    "species": "Ruby-throated Hummingbird",
+    "genus": "Archilochus",
+    "family": "Trochilidae",
+    "order": "Apodiformes",
+    "aliases": [
+      "Ruby throated Hummingbird"
+    ],
+    "cub_folder": "068.Ruby_throated_Hummingbird"
+  },
+  {
+    "class_id": 69,
+    "species": "Rufous Hummingbird",
+    "genus": "Selasphorus",
+    "family": "Trochilidae",
+    "order": "Apodiformes",
+    "aliases": [],
+    "cub_folder": "069.Rufous_Hummingbird"
+  },
+  {
+    "class_id": 70,
+    "species": "Green Violetear",
+    "genus": "Colibri",
+    "family": "Trochilidae",
+    "order": "Apodiformes",
+    "aliases": [],
+    "cub_folder": "070.Green_Violetear"
+  },
+  {
+    "class_id": 71,
+    "species": "Long-tailed Jaeger",
+    "genus": "Stercorarius",
+    "family": "Stercorariidae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Long tailed Jaeger"
+    ],
+    "cub_folder": "071.Long_tailed_Jaeger"
+  },
+  {
+    "class_id": 72,
+    "species": "Pomarine Jaeger",
+    "genus": "Stercorarius",
+    "family": "Stercorariidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "072.Pomarine_Jaeger"
+  },
+  {
+    "class_id": 73,
+    "species": "Blue Jay",
+    "genus": "Cyanocitta",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "073.Blue_Jay"
+  },
+  {
+    "class_id": 74,
+    "species": "Florida Jay",
+    "genus": "Aphelocoma",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "074.Florida_Jay"
+  },
+  {
+    "class_id": 75,
+    "species": "Green Jay",
+    "genus": "Cyanocorax",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "075.Green_Jay"
+  },
+  {
+    "class_id": 76,
+    "species": "Dark-eyed Junco",
+    "genus": "Junco",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Dark eyed Junco"
+    ],
+    "cub_folder": "076.Dark_eyed_Junco"
+  },
+  {
+    "class_id": 77,
+    "species": "Tropical Kingbird",
+    "genus": "Tyrannus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "077.Tropical_Kingbird"
+  },
+  {
+    "class_id": 78,
+    "species": "Gray Kingbird",
+    "genus": "Tyrannus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "078.Gray_Kingbird"
+  },
+  {
+    "class_id": 79,
+    "species": "Belted Kingfisher",
+    "genus": "Megaceryle",
+    "family": "Alcedinidae",
+    "order": "Coraciiformes",
+    "aliases": [],
+    "cub_folder": "079.Belted_Kingfisher"
+  },
+  {
+    "class_id": 80,
+    "species": "Green Kingfisher",
+    "genus": "Chloroceryle",
+    "family": "Alcedinidae",
+    "order": "Coraciiformes",
+    "aliases": [],
+    "cub_folder": "080.Green_Kingfisher"
+  },
+  {
+    "class_id": 81,
+    "species": "Pied Kingfisher",
+    "genus": "Ceryle",
+    "family": "Alcedinidae",
+    "order": "Coraciiformes",
+    "aliases": [],
+    "cub_folder": "081.Pied_Kingfisher"
+  },
+  {
+    "class_id": 82,
+    "species": "Ringed Kingfisher",
+    "genus": "Megaceryle",
+    "family": "Alcedinidae",
+    "order": "Coraciiformes",
+    "aliases": [],
+    "cub_folder": "082.Ringed_Kingfisher"
+  },
+  {
+    "class_id": 83,
+    "species": "White-breasted Kingfisher",
+    "genus": "Halcyon",
+    "family": "Alcedinidae",
+    "order": "Coraciiformes",
+    "aliases": [
+      "White breasted Kingfisher"
+    ],
+    "cub_folder": "083.White_breasted_Kingfisher"
+  },
+  {
+    "class_id": 84,
+    "species": "Red-legged Kittiwake",
+    "genus": "Rissa",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Red legged Kittiwake"
+    ],
+    "cub_folder": "084.Red_legged_Kittiwake"
+  },
+  {
+    "class_id": 85,
+    "species": "Horned Lark",
+    "genus": "Eremophila",
+    "family": "Alaudidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "085.Horned_Lark"
+  },
+  {
+    "class_id": 86,
+    "species": "Pacific Loon",
+    "genus": "Gavia",
+    "family": "Gaviidae",
+    "order": "Gaviiformes",
+    "aliases": [],
+    "cub_folder": "086.Pacific_Loon"
+  },
+  {
+    "class_id": 87,
+    "species": "Mallard",
+    "genus": "Anas",
+    "family": "Anatidae",
+    "order": "Anseriformes",
+    "aliases": [],
+    "cub_folder": "087.Mallard"
+  },
+  {
+    "class_id": 88,
+    "species": "Western Meadowlark",
+    "genus": "Sturnella",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "088.Western_Meadowlark"
+  },
+  {
+    "class_id": 89,
+    "species": "Hooded Merganser",
+    "genus": "Lophodytes",
+    "family": "Anatidae",
+    "order": "Anseriformes",
+    "aliases": [],
+    "cub_folder": "089.Hooded_Merganser"
+  },
+  {
+    "class_id": 90,
+    "species": "Red-breasted Merganser",
+    "genus": "Mergus",
+    "family": "Anatidae",
+    "order": "Anseriformes",
+    "aliases": [
+      "Red breasted Merganser"
+    ],
+    "cub_folder": "090.Red_breasted_Merganser"
+  },
+  {
+    "class_id": 91,
+    "species": "Mockingbird",
+    "genus": "Mimus",
+    "family": "Mimidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "091.Mockingbird"
+  },
+  {
+    "class_id": 92,
+    "species": "Nighthawk",
+    "genus": "Chordeiles",
+    "family": "Caprimulgidae",
+    "order": "Caprimulgiformes",
+    "aliases": [],
+    "cub_folder": "092.Nighthawk"
+  },
+  {
+    "class_id": 93,
+    "species": "Clark's Nutcracker",
+    "genus": "Nucifraga",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Clark Nutcracker"
+    ],
+    "cub_folder": "093.Clark_Nutcracker"
+  },
+  {
+    "class_id": 94,
+    "species": "White-breasted Nuthatch",
+    "genus": "Sitta",
+    "family": "Sittidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "White breasted Nuthatch"
+    ],
+    "cub_folder": "094.White_breasted_Nuthatch"
+  },
+  {
+    "class_id": 95,
+    "species": "Baltimore Oriole",
+    "genus": "Icterus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "095.Baltimore_Oriole"
+  },
+  {
+    "class_id": 96,
+    "species": "Hooded Oriole",
+    "genus": "Icterus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "096.Hooded_Oriole"
+  },
+  {
+    "class_id": 97,
+    "species": "Orchard Oriole",
+    "genus": "Icterus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "097.Orchard_Oriole"
+  },
+  {
+    "class_id": 98,
+    "species": "Scott's Oriole",
+    "genus": "Icterus",
+    "family": "Icteridae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Scott Oriole"
+    ],
+    "cub_folder": "098.Scott_Oriole"
+  },
+  {
+    "class_id": 99,
+    "species": "Ovenbird",
+    "genus": "Seiurus",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "099.Ovenbird"
+  },
+  {
+    "class_id": 100,
+    "species": "Brown Pelican",
+    "genus": "Pelecanus",
+    "family": "Pelecanidae",
+    "order": "Pelecaniformes",
+    "aliases": [],
+    "cub_folder": "100.Brown_Pelican"
+  },
+  {
+    "class_id": 101,
+    "species": "White Pelican",
+    "genus": "Pelecanus",
+    "family": "Pelecanidae",
+    "order": "Pelecaniformes",
+    "aliases": [],
+    "cub_folder": "101.White_Pelican"
+  },
+  {
+    "class_id": 102,
+    "species": "Western Wood-Pewee",
+    "genus": "Contopus",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Western Wood Pewee"
+    ],
+    "cub_folder": "102.Western_Wood_Pewee"
+  },
+  {
+    "class_id": 103,
+    "species": "Sayornis",
+    "genus": "Sayornis",
+    "family": "Tyrannidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "103.Sayornis"
+  },
+  {
+    "class_id": 104,
+    "species": "American Pipit",
+    "genus": "Anthus",
+    "family": "Motacillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "104.American_Pipit"
+  },
+  {
+    "class_id": 105,
+    "species": "Whip-poor-will",
+    "genus": "Antrostomus",
+    "family": "Caprimulgidae",
+    "order": "Caprimulgiformes",
+    "aliases": [
+      "Whip poor Will",
+      "Whip poor will"
+    ],
+    "cub_folder": "105.Whip_poor_Will"
+  },
+  {
+    "class_id": 106,
+    "species": "Horned Puffin",
+    "genus": "Fratercula",
+    "family": "Alcidae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "106.Horned_Puffin"
+  },
+  {
+    "class_id": 107,
+    "species": "Common Raven",
+    "genus": "Corvus",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "107.Common_Raven"
+  },
+  {
+    "class_id": 108,
+    "species": "White-necked Raven",
+    "genus": "Corvus",
+    "family": "Corvidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "White necked Raven"
+    ],
+    "cub_folder": "108.White_necked_Raven"
+  },
+  {
+    "class_id": 109,
+    "species": "American Redstart",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "109.American_Redstart"
+  },
+  {
+    "class_id": 110,
+    "species": "Geococcyx",
+    "genus": "Geococcyx",
+    "family": "Cuculidae",
+    "order": "Cuculiformes",
+    "aliases": [],
+    "cub_folder": "110.Geococcyx"
+  },
+  {
+    "class_id": 111,
+    "species": "Loggerhead Shrike",
+    "genus": "Lanius",
+    "family": "Laniidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "111.Loggerhead_Shrike"
+  },
+  {
+    "class_id": 112,
+    "species": "Great Grey Shrike",
+    "genus": "Lanius",
+    "family": "Laniidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "112.Great_Grey_Shrike"
+  },
+  {
+    "class_id": 113,
+    "species": "Baird's Sparrow",
+    "genus": "Centronyx",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Baird Sparrow"
+    ],
+    "cub_folder": "113.Baird_Sparrow"
+  },
+  {
+    "class_id": 114,
+    "species": "Black-throated Sparrow",
+    "genus": "Amphispiza",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Black throated Sparrow"
+    ],
+    "cub_folder": "114.Black_throated_Sparrow"
+  },
+  {
+    "class_id": 115,
+    "species": "Brewer's Sparrow",
+    "genus": "Spizella",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Brewer Sparrow"
+    ],
+    "cub_folder": "115.Brewer_Sparrow"
+  },
+  {
+    "class_id": 116,
+    "species": "Chipping Sparrow",
+    "genus": "Spizella",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "116.Chipping_Sparrow"
+  },
+  {
+    "class_id": 117,
+    "species": "Clay-colored Sparrow",
+    "genus": "Spizella",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Clay colored Sparrow"
+    ],
+    "cub_folder": "117.Clay_colored_Sparrow"
+  },
+  {
+    "class_id": 118,
+    "species": "House Sparrow",
+    "genus": "Passer",
+    "family": "Passeridae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "118.House_Sparrow"
+  },
+  {
+    "class_id": 119,
+    "species": "Field Sparrow",
+    "genus": "Spizella",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "119.Field_Sparrow"
+  },
+  {
+    "class_id": 120,
+    "species": "Fox Sparrow",
+    "genus": "Passerella",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "120.Fox_Sparrow"
+  },
+  {
+    "class_id": 121,
+    "species": "Grasshopper Sparrow",
+    "genus": "Ammodramus",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "121.Grasshopper_Sparrow"
+  },
+  {
+    "class_id": 122,
+    "species": "Harris's Sparrow",
+    "genus": "Zonotrichia",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Harris Sparrow"
+    ],
+    "cub_folder": "122.Harris_Sparrow"
+  },
+  {
+    "class_id": 123,
+    "species": "Henslow's Sparrow",
+    "genus": "Centronyx",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Henslow Sparrow"
+    ],
+    "cub_folder": "123.Henslow_Sparrow"
+  },
+  {
+    "class_id": 124,
+    "species": "Le Conte's Sparrow",
+    "genus": "Ammospiza",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Le Conte Sparrow"
+    ],
+    "cub_folder": "124.Le_Conte_Sparrow"
+  },
+  {
+    "class_id": 125,
+    "species": "Lincoln's Sparrow",
+    "genus": "Melospiza",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Lincoln Sparrow"
+    ],
+    "cub_folder": "125.Lincoln_Sparrow"
+  },
+  {
+    "class_id": 126,
+    "species": "Nelson's Sharp-tailed Sparrow",
+    "genus": "Ammospiza",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Nelson Sharp tailed Sparrow",
+      "Nelson's Sharp tailed Sparrow",
+      "Nelson's sharp-tailed Sparrow"
+    ],
+    "cub_folder": "126.Nelson_Sharp_tailed_Sparrow"
+  },
+  {
+    "class_id": 127,
+    "species": "Savannah Sparrow",
+    "genus": "Passerculus",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "127.Savannah_Sparrow"
+  },
+  {
+    "class_id": 128,
+    "species": "Seaside Sparrow",
+    "genus": "Ammospiza",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "128.Seaside_Sparrow"
+  },
+  {
+    "class_id": 129,
+    "species": "Song Sparrow",
+    "genus": "Melospiza",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "129.Song_Sparrow"
+  },
+  {
+    "class_id": 130,
+    "species": "Tree Sparrow",
+    "genus": "Spizelloides",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "130.Tree_Sparrow"
+  },
+  {
+    "class_id": 131,
+    "species": "Vesper Sparrow",
+    "genus": "Pooecetes",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "131.Vesper_Sparrow"
+  },
+  {
+    "class_id": 132,
+    "species": "White-crowned Sparrow",
+    "genus": "Zonotrichia",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "White crowned Sparrow"
+    ],
+    "cub_folder": "132.White_crowned_Sparrow"
+  },
+  {
+    "class_id": 133,
+    "species": "White-throated Sparrow",
+    "genus": "Zonotrichia",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "White throated Sparrow"
+    ],
+    "cub_folder": "133.White_throated_Sparrow"
+  },
+  {
+    "class_id": 134,
+    "species": "Cape Glossy Starling",
+    "genus": "Lamprotornis",
+    "family": "Sturnidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "134.Cape_Glossy_Starling"
+  },
+  {
+    "class_id": 135,
+    "species": "Bank Swallow",
+    "genus": "Riparia",
+    "family": "Hirundinidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "135.Bank_Swallow"
+  },
+  {
+    "class_id": 136,
+    "species": "Barn Swallow",
+    "genus": "Hirundo",
+    "family": "Hirundinidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "136.Barn_Swallow"
+  },
+  {
+    "class_id": 137,
+    "species": "Cliff Swallow",
+    "genus": "Petrochelidon",
+    "family": "Hirundinidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "137.Cliff_Swallow"
+  },
+  {
+    "class_id": 138,
+    "species": "Tree Swallow",
+    "genus": "Tachycineta",
+    "family": "Hirundinidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "138.Tree_Swallow"
+  },
+  {
+    "class_id": 139,
+    "species": "Scarlet Tanager",
+    "genus": "Piranga",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "139.Scarlet_Tanager"
+  },
+  {
+    "class_id": 140,
+    "species": "Summer Tanager",
+    "genus": "Piranga",
+    "family": "Cardinalidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "140.Summer_Tanager"
+  },
+  {
+    "class_id": 141,
+    "species": "Arctic Tern",
+    "genus": "Sterna",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Artic Tern"
+    ],
+    "cub_folder": "141.Artic_Tern"
+  },
+  {
+    "class_id": 142,
+    "species": "Black Tern",
+    "genus": "Chlidonias",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "142.Black_Tern"
+  },
+  {
+    "class_id": 143,
+    "species": "Caspian Tern",
+    "genus": "Hydroprogne",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "143.Caspian_Tern"
+  },
+  {
+    "class_id": 144,
+    "species": "Common Tern",
+    "genus": "Sterna",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "144.Common_Tern"
+  },
+  {
+    "class_id": 145,
+    "species": "Elegant Tern",
+    "genus": "Thalasseus",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "145.Elegant_Tern"
+  },
+  {
+    "class_id": 146,
+    "species": "Forster's Tern",
+    "genus": "Sterna",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [
+      "Forsters Tern"
+    ],
+    "cub_folder": "146.Forsters_Tern"
+  },
+  {
+    "class_id": 147,
+    "species": "Least Tern",
+    "genus": "Sternula",
+    "family": "Laridae",
+    "order": "Charadriiformes",
+    "aliases": [],
+    "cub_folder": "147.Least_Tern"
+  },
+  {
+    "class_id": 148,
+    "species": "Green-tailed Towhee",
+    "genus": "Pipilo",
+    "family": "Passerellidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Green tailed Towhee"
+    ],
+    "cub_folder": "148.Green_tailed_Towhee"
+  },
+  {
+    "class_id": 149,
+    "species": "Brown Thrasher",
+    "genus": "Toxostoma",
+    "family": "Mimidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "149.Brown_Thrasher"
+  },
+  {
+    "class_id": 150,
+    "species": "Sage Thrasher",
+    "genus": "Oreoscoptes",
+    "family": "Mimidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "150.Sage_Thrasher"
+  },
+  {
+    "class_id": 151,
+    "species": "Black-capped Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Black capped Vireo"
+    ],
+    "cub_folder": "151.Black_capped_Vireo"
+  },
+  {
+    "class_id": 152,
+    "species": "Blue-headed Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Blue headed Vireo"
+    ],
+    "cub_folder": "152.Blue_headed_Vireo"
+  },
+  {
+    "class_id": 153,
+    "species": "Philadelphia Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "153.Philadelphia_Vireo"
+  },
+  {
+    "class_id": 154,
+    "species": "Red-eyed Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Red eyed Vireo"
+    ],
+    "cub_folder": "154.Red_eyed_Vireo"
+  },
+  {
+    "class_id": 155,
+    "species": "Warbling Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "155.Warbling_Vireo"
+  },
+  {
+    "class_id": 156,
+    "species": "White-eyed Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "White eyed Vireo"
+    ],
+    "cub_folder": "156.White_eyed_Vireo"
+  },
+  {
+    "class_id": 157,
+    "species": "Yellow-throated Vireo",
+    "genus": "Vireo",
+    "family": "Vireonidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Yellow throated Vireo"
+    ],
+    "cub_folder": "157.Yellow_throated_Vireo"
+  },
+  {
+    "class_id": 158,
+    "species": "Bay-breasted Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Bay breasted Warbler"
+    ],
+    "cub_folder": "158.Bay_breasted_Warbler"
+  },
+  {
+    "class_id": 159,
+    "species": "Black-and-white Warbler",
+    "genus": "Mniotilta",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Black and white Warbler"
+    ],
+    "cub_folder": "159.Black_and_white_Warbler"
+  },
+  {
+    "class_id": 160,
+    "species": "Black-throated Blue Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Black throated Blue Warbler"
+    ],
+    "cub_folder": "160.Black_throated_Blue_Warbler"
+  },
+  {
+    "class_id": 161,
+    "species": "Blue-winged Warbler",
+    "genus": "Vermivora",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Blue winged Warbler"
+    ],
+    "cub_folder": "161.Blue_winged_Warbler"
+  },
+  {
+    "class_id": 162,
+    "species": "Canada Warbler",
+    "genus": "Cardellina",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "162.Canada_Warbler"
+  },
+  {
+    "class_id": 163,
+    "species": "Cape May Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "163.Cape_May_Warbler"
+  },
+  {
+    "class_id": 164,
+    "species": "Cerulean Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "164.Cerulean_Warbler"
+  },
+  {
+    "class_id": 165,
+    "species": "Chestnut-sided Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Chestnut sided Warbler"
+    ],
+    "cub_folder": "165.Chestnut_sided_Warbler"
+  },
+  {
+    "class_id": 166,
+    "species": "Golden-winged Warbler",
+    "genus": "Vermivora",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Golden winged Warbler"
+    ],
+    "cub_folder": "166.Golden_winged_Warbler"
+  },
+  {
+    "class_id": 167,
+    "species": "Hooded Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "167.Hooded_Warbler"
+  },
+  {
+    "class_id": 168,
+    "species": "Kentucky Warbler",
+    "genus": "Geothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "168.Kentucky_Warbler"
+  },
+  {
+    "class_id": 169,
+    "species": "Magnolia Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "169.Magnolia_Warbler"
+  },
+  {
+    "class_id": 170,
+    "species": "Mourning Warbler",
+    "genus": "Geothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "170.Mourning_Warbler"
+  },
+  {
+    "class_id": 171,
+    "species": "Myrtle Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "171.Myrtle_Warbler"
+  },
+  {
+    "class_id": 172,
+    "species": "Nashville Warbler",
+    "genus": "Leiothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "172.Nashville_Warbler"
+  },
+  {
+    "class_id": 173,
+    "species": "Orange-crowned Warbler",
+    "genus": "Leiothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Orange crowned Warbler"
+    ],
+    "cub_folder": "173.Orange_crowned_Warbler"
+  },
+  {
+    "class_id": 174,
+    "species": "Palm Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "174.Palm_Warbler"
+  },
+  {
+    "class_id": 175,
+    "species": "Pine Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "175.Pine_Warbler"
+  },
+  {
+    "class_id": 176,
+    "species": "Prairie Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "176.Prairie_Warbler"
+  },
+  {
+    "class_id": 177,
+    "species": "Prothonotary Warbler",
+    "genus": "Protonotaria",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "177.Prothonotary_Warbler"
+  },
+  {
+    "class_id": 178,
+    "species": "Swainson's Warbler",
+    "genus": "Limnothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Swainson Warbler"
+    ],
+    "cub_folder": "178.Swainson_Warbler"
+  },
+  {
+    "class_id": 179,
+    "species": "Tennessee Warbler",
+    "genus": "Leiothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "179.Tennessee_Warbler"
+  },
+  {
+    "class_id": 180,
+    "species": "Wilson's Warbler",
+    "genus": "Cardellina",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Wilson Warbler"
+    ],
+    "cub_folder": "180.Wilson_Warbler"
+  },
+  {
+    "class_id": 181,
+    "species": "Worm-eating Warbler",
+    "genus": "Helmitheros",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Worm eating Warbler"
+    ],
+    "cub_folder": "181.Worm_eating_Warbler"
+  },
+  {
+    "class_id": 182,
+    "species": "Yellow Warbler",
+    "genus": "Setophaga",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "182.Yellow_Warbler"
+  },
+  {
+    "class_id": 183,
+    "species": "Northern Waterthrush",
+    "genus": "Parkesia",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "183.Northern_Waterthrush"
+  },
+  {
+    "class_id": 184,
+    "species": "Louisiana Waterthrush",
+    "genus": "Parkesia",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "184.Louisiana_Waterthrush"
+  },
+  {
+    "class_id": 185,
+    "species": "Bohemian Waxwing",
+    "genus": "Bombycilla",
+    "family": "Bombycillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "185.Bohemian_Waxwing"
+  },
+  {
+    "class_id": 186,
+    "species": "Cedar Waxwing",
+    "genus": "Bombycilla",
+    "family": "Bombycillidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "186.Cedar_Waxwing"
+  },
+  {
+    "class_id": 187,
+    "species": "American Three-toed Woodpecker",
+    "genus": "Picoides",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [
+      "American Three toed Woodpecker"
+    ],
+    "cub_folder": "187.American_Three_toed_Woodpecker"
+  },
+  {
+    "class_id": 188,
+    "species": "Pileated Woodpecker",
+    "genus": "Dryocopus",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [],
+    "cub_folder": "188.Pileated_Woodpecker"
+  },
+  {
+    "class_id": 189,
+    "species": "Red-bellied Woodpecker",
+    "genus": "Melanerpes",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [
+      "Red bellied Woodpecker"
+    ],
+    "cub_folder": "189.Red_bellied_Woodpecker"
+  },
+  {
+    "class_id": 190,
+    "species": "Red-cockaded Woodpecker",
+    "genus": "Leuconotopicus",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [
+      "Red cockaded Woodpecker"
+    ],
+    "cub_folder": "190.Red_cockaded_Woodpecker"
+  },
+  {
+    "class_id": 191,
+    "species": "Red-headed Woodpecker",
+    "genus": "Melanerpes",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [
+      "Red headed Woodpecker"
+    ],
+    "cub_folder": "191.Red_headed_Woodpecker"
+  },
+  {
+    "class_id": 192,
+    "species": "Downy Woodpecker",
+    "genus": "Dryobates",
+    "family": "Picidae",
+    "order": "Piciformes",
+    "aliases": [],
+    "cub_folder": "192.Downy_Woodpecker"
+  },
+  {
+    "class_id": 193,
+    "species": "Bewick's Wren",
+    "genus": "Thryomanes",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [
+      "Bewick Wren"
+    ],
+    "cub_folder": "193.Bewick_Wren"
+  },
+  {
+    "class_id": 194,
+    "species": "Cactus Wren",
+    "genus": "Campylorhynchus",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "194.Cactus_Wren"
+  },
+  {
+    "class_id": 195,
+    "species": "Carolina Wren",
+    "genus": "Thryothorus",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "195.Carolina_Wren"
+  },
+  {
+    "class_id": 196,
+    "species": "House Wren",
+    "genus": "Troglodytes",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "196.House_Wren"
+  },
+  {
+    "class_id": 197,
+    "species": "Marsh Wren",
+    "genus": "Cistothorus",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "197.Marsh_Wren"
+  },
+  {
+    "class_id": 198,
+    "species": "Rock Wren",
+    "genus": "Salpinctes",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "198.Rock_Wren"
+  },
+  {
+    "class_id": 199,
+    "species": "Winter Wren",
+    "genus": "Troglodytes",
+    "family": "Troglodytidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "199.Winter_Wren"
+  },
+  {
+    "class_id": 200,
+    "species": "Common Yellowthroat",
+    "genus": "Geothlypis",
+    "family": "Parulidae",
+    "order": "Passeriformes",
+    "aliases": [],
+    "cub_folder": "200.Common_Yellowthroat"
+  }
+]

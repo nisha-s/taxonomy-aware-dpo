@@ -1,10 +1,16 @@
-# Config for src/sft.py and src/merge.py.
+# Config for src/sft.py and src/merge.py with Colab / Google Drive paths.
+# configs/sft_modal.yaml is the same file with Modal Volume paths; keep the two in sync.
 # Every path and hyperparameter used by those scripts lives here; the scripts hardcode nothing.
 
 model_name: Qwen/Qwen2.5-VL-3B-Instruct
 
+# bf16 is the project standard (Modal A100; also works on a Colab L4).
+# fp16 still works if you set it here (e.g. a T4, which has no bf16).
+# Must be the same for every run in the project (SFT, DPO, evaluation).
+precision: bf16
+
 # "sdpa" is built into PyTorch and works on Colab without extra installs.
-# ("flash_attention_2" would need the flash-attn package.)
+# ("flash_attention_2" would need the flash-attn package, and FlashAttention 2 does not support T4.)
 attn_implementation: sdpa
 
 paths:
@@ -16,7 +22,7 @@ paths:
   output_dir: /content/drive/MyDrive/tadpo/ckpt/sft
   # --limit runs go to a separate folder so a test run can never be "resumed" into the real run.
   test_output_dir: /content/drive/MyDrive/tadpo/ckpt/sft_limit_test
-  # src/merge.py writes the merged bf16 model here.
+  # src/merge.py writes the merged model here (saved in `precision`).
   merged_dir: /content/drive/MyDrive/tadpo/ckpt/sft_merged
   log_csv_name: train_log.csv
 
@@ -39,7 +45,7 @@ lora:
 
 training:
   seed: 42
-  num_train_epochs: 2
+  num_train_epochs: 1
   learning_rate: 1.0e-4
   lr_scheduler_type: cosine
   warmup_ratio: 0.03          # converted to an integer number of warmup steps in sft.py
@@ -48,14 +54,14 @@ training:
 
   # per_device_train_batch_size * gradient_accumulation_steps * num_gpus must equal effective_batch_size.
   # sft.py stops with an error if it doesn't.
-  per_device_train_batch_size: 4
-  gradient_accumulation_steps: 4
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
   effective_batch_size: 16
-  per_device_eval_batch_size: 4
+  per_device_eval_batch_size: 2
 
   logging_steps: 10
   save_steps: 100
-  save_total_limit: 10        # keep all ~7 checkpoints: the best SFT checkpoint is picked later by validation species accuracy
+  save_total_limit: 10        # keep all ~4 checkpoints (338 steps / 100): the best SFT checkpoint is picked later by validation species accuracy
   eval_steps: 100             # eval loss on sft_val.jsonl; 600 images, roughly 1-2 min each time
   dataloader_num_workers: 2
 

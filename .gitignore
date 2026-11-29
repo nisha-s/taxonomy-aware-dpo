@@ -1,2 +1,4 @@
 # Local virtual environment for CPU checks; never commit it
 .venv/
+__pycache__/
+*.pyc

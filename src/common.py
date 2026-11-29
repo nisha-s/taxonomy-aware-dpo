@@ -114,11 +114,23 @@ def load_processor(name_or_path, max_pixels):
     return processor
 
 
-def load_model(name_or_path, attn_implementation):
-    """Load Qwen2.5-VL in bf16. No quantization."""
+def get_torch_dtype(precision):
+    """Map the config's `precision` string to a torch dtype.
+
+    "fp16" is for GPUs without bf16 support (e.g. T4); "bf16" is for L4/A100 and newer.
+    """
+    if precision == "fp16":
+        return torch.float16
+    if precision == "bf16":
+        return torch.bfloat16
+    raise ValueError(f'precision must be "fp16" or "bf16", got {precision!r}')
+
+
+def load_model(name_or_path, attn_implementation, precision):
+    """Load Qwen2.5-VL with its weights in the given precision ("fp16" or "bf16"). No quantization."""
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
         name_or_path,
-        dtype=torch.bfloat16,  # `dtype` replaced the older `torch_dtype` argument
+        dtype=get_torch_dtype(precision),  # `dtype` replaced the older `torch_dtype` argument
         attn_implementation=attn_implementation,
     )
     return model
