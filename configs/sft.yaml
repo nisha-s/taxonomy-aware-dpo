@@ -1,0 +1,70 @@
+# Config for src/sft.py and src/merge.py.
+# Every path and hyperparameter used by those scripts lives here; the scripts hardcode nothing.
+
+model_name: Qwen/Qwen2.5-VL-3B-Instruct
+
+# "sdpa" is built into PyTorch and works on Colab without extra installs.
+# ("flash_attention_2" would need the flash-attn package.)
+attn_implementation: sdpa
+
+paths:
+  # CUB is re-extracted here every Colab session. image_path in the jsonl is relative to this.
+  cub_root: /content/CUB_200_2011
+  train_jsonl: /content/drive/MyDrive/tadpo/data/sft_train.jsonl
+  val_jsonl: /content/drive/MyDrive/tadpo/data/sft_val.jsonl
+  # Real runs: LoRA checkpoints (checkpoint-100, checkpoint-200, ...), the CSV log and run info.
+  output_dir: /content/drive/MyDrive/tadpo/ckpt/sft
+  # --limit runs go to a separate folder so a test run can never be "resumed" into the real run.
+  test_output_dir: /content/drive/MyDrive/tadpo/ckpt/sft_limit_test
+  # src/merge.py writes the merged bf16 model here.
+  merged_dir: /content/drive/MyDrive/tadpo/ckpt/sft_merged
+  log_csv_name: train_log.csv
+
+processor:
+  # 448 * 448 = 200704. This is a CAP: larger images are downscaled to at most this many pixels.
+  # Must be identical for SFT, DPO and evaluation.
+  max_pixels: 200704
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  # Regex that PEFT matches against the FULL module name (re.fullmatch).
+  # In transformers 5.x, language-model layers are named
+  #   model.language_model.layers.<i>.self_attn.{q,k,v,o}_proj
+  #   model.language_model.layers.<i>.mlp.{gate,up,down}_proj
+  # while the vision tower is model.visual.blocks.<i>.attn.qkv / .mlp.{gate,up,down}_proj.
+  # Plain names like "gate_proj" would also hit the vision MLPs, so we anchor on "language_model".
+  target_modules_regex: 'model\.language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+training:
+  seed: 42
+  num_train_epochs: 2
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03          # converted to an integer number of warmup steps in sft.py
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+
+  # per_device_train_batch_size * gradient_accumulation_steps * num_gpus must equal effective_batch_size.
+  # sft.py stops with an error if it doesn't.
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+  effective_batch_size: 16
+  per_device_eval_batch_size: 4
+
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 3         # keep only the 3 newest checkpoints on Drive (each holds LoRA + optimizer state)
+  eval_steps: 100             # eval loss on sft_val.jsonl; 600 images, roughly 1-2 min each time
+  dataloader_num_workers: 2
+
+  # Used only with --limit N (quick test run).
+  limit_max_steps: 20
+  limit_save_steps: 10        # small, so the test run also exercises checkpoint saving + resume
+
+merge:
+  # Which checkpoint src/merge.py uses when --checkpoint is not given:
+  # "latest" = newest complete checkpoint-* folder, "final" = <output_dir>/final, or a full path.
+  checkpoint: final
+  max_new_tokens: 64
