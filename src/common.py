@@ -7,8 +7,10 @@ training and evaluation cannot silently drift apart (e.g. different max_pixels).
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
+import unicodedata
 
 import torch
 import yaml
@@ -17,6 +19,14 @@ from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
 # Folder that contains src/ and configs/ (used to find the git repo).
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+# same string as the "prompt" field of every row in data/sft_*.jsonl. sft.py reads it from the rows;
+# eval and dpo use this constant.
+PATH_PROMPT = (
+    "Identify the bird in this image. Answer with its full taxonomic classification in exactly this "
+    "format: Order: <order>; Family: <family>; Genus: <genus>; Species: <species>"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -75,6 +85,23 @@ def build_messages(prompt, answer=None):
         }
         messages.append(assistant_turn)
     return messages
+
+
+# ---------------------------------------------------------------------------
+# Name normalization: exactly what data/taxonomy.json was built with
+# ---------------------------------------------------------------------------
+
+def clean(s):
+    s = unicodedata.normalize("NFKC", str(s)).replace("\u2019", "'").replace("\u2018", "'")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def norm(s):
+    # drops hyphens without a space ("black-footed" -> "blackfooted"), so compare against the
+    # species name AND its aliases in taxonomy.json ("black footed")
+    s = clean(s).lower().replace("_", " ")
+    s = re.sub(r"[^\w\s]", "", s)
+    return re.sub(r"\s+", " ", s).strip()
 
 
 # ---------------------------------------------------------------------------

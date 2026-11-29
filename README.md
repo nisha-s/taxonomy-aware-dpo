@@ -13,6 +13,15 @@ LoRA fine-tuning of Qwen2.5-VL-3B-Instruct to output a bird's taxonomic path
 - `pairs/`: DPO preference pairs (random, visual, taxonomy) + `MANIFEST.json`
 - `modal_app.py`: `prepare_data`, `train`, `merge`
 
+## Shared contracts
+
+Eval and DPO must use these, not their own copies:
+
+- from `src/common.py`: `PATH_PROMPT`, `build_messages`, `load_processor`, `norm`, `clean`
+- LoRA target regex: `lora.target_modules_regex` in `configs/sft.yaml`, read it from there, don't hardcode
+- max pixels: 200704 (448*448), `processor.max_pixels` in the config, pass it to `load_processor`
+- species matching: `norm(pred)` against `norm()` of the species name and its `aliases` in `data/taxonomy.json`. `norm` drops hyphens, so "Black-footed" and "Black footed" only match through the aliases
+
 ## How to run SFT on Modal
 
 From the repo root. Modal copies your local `src/`, `configs/`, `data/`, `pairs/`, so pull first.
