@@ -20,7 +20,7 @@ paths:
   output_dir: /content/drive/MyDrive/tadpo/ckpt/sft
   # --limit runs go to a separate folder so a test run can never be "resumed" into the real run.
   test_output_dir: /content/drive/MyDrive/tadpo/ckpt/sft_limit_test
-  # src/merge.py writes the merged bf16 model here.
+  # src/merge.py writes the merged model here (saved in `precision`, i.e. fp16 on T4).
   merged_dir: /content/drive/MyDrive/tadpo/ckpt/sft_merged
   log_csv_name: train_log.csv
 
