@@ -5,6 +5,10 @@
   modal run --detach modal_app.py::train
   modal run modal_app.py::merge --sft-output-dir /vol/ckpt/sft_limit_test --checkpoint final --output-dir /vol/ckpt/sft_merged_limit_test
   modal run modal_app.py::merge
+  modal run modal_app.py::select_checkpoint --limit 20
+  modal run --detach modal_app.py::select_checkpoint
+  modal run modal_app.py::evaluate --split val --limit 20
+  modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/checkpoint-300 --tag sft --split test
 """
 
 import json
@@ -42,17 +46,29 @@ app = modal.App("tadpo")
 # last commit wins on a volume, so don't run two jobs that write the same dir at once
 volume = modal.Volume.from_name("tadpo-vol", create_if_missing=True)
 
-image = (
+
+def with_repo(img):
+    # add_local_* has to come last in modal 1.x
+    return (
+        img.env({"HF_HOME": f"{VOLUME_PATH}/hf_cache"})  # weights download once
+        .add_local_dir(LOCAL_REPO / "src", f"{REMOTE_REPO}/src", ignore=["**/__pycache__"])
+        .add_local_dir(LOCAL_REPO / "configs", f"{REMOTE_REPO}/configs")
+        .add_local_dir(LOCAL_REPO / "data", f"{REMOTE_REPO}/data")
+        .add_local_dir(LOCAL_REPO / "pairs", f"{REMOTE_REPO}/pairs")
+    )
+
+
+image = with_repo(
     modal.Image.debian_slim(python_version="3.11")
     # pypi wheels bundle cuda, so no cuda base image
     .pip_install("torch==2.15.0", "torchvision==0.29.2")
     .pip_install_from_requirements(str(LOCAL_REPO / "requirements.txt"))
-    .env({"HF_HOME": f"{VOLUME_PATH}/hf_cache"})  # weights download once
-    # add_local_* has to come last in modal 1.x
-    .add_local_dir(LOCAL_REPO / "src", f"{REMOTE_REPO}/src", ignore=["**/__pycache__"])
-    .add_local_dir(LOCAL_REPO / "configs", f"{REMOTE_REPO}/configs")
-    .add_local_dir(LOCAL_REPO / "data", f"{REMOTE_REPO}/data")
-    .add_local_dir(LOCAL_REPO / "pairs", f"{REMOTE_REPO}/pairs")
+)
+
+# separate image: vllm pins its own torch/transformers (see requirements-eval.txt)
+eval_image = with_repo(
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install_from_requirements(str(LOCAL_REPO / "requirements-eval.txt"))
 )
 
 
@@ -161,6 +177,37 @@ def merge(checkpoint: str | None = None, sft_output_dir: str | None = None, outp
         cmd += ["--sft-output-dir", sft_output_dir]
     if output_dir is not None:
         cmd += ["--output-dir", output_dir]
+    run_and_commit(cmd)
+
+
+@app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
+def evaluate(model_path: str | None = None, tag: str | None = None, split: str | None = None,
+             mode: str | None = None, backend: str | None = None, limit: int | None = None):
+    # infer then score; anything left out comes from configs/eval_modal.yaml
+    infer_cmd = ["python", "src/eval/infer.py", "--config", "configs/eval_modal.yaml"]
+    score_cmd = ["python", "src/eval/metrics.py", "--config", "configs/eval_modal.yaml", "score"]
+    for flag, value in [("--model-path", model_path), ("--backend", backend)]:
+        if value is not None:
+            infer_cmd += [flag, value]
+    for flag, value in [("--tag", tag), ("--split", split), ("--mode", mode), ("--limit", limit)]:
+        if value is not None:
+            infer_cmd += [flag, str(value)]
+            score_cmd += [flag, str(value)]
+    run_and_commit(infer_cmd)
+    run_and_commit(score_cmd)
+
+
+# merges every checkpoint (~7.5 GB each on the volume) and runs val inference for each
+@app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=8 * 60 * 60)
+def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None):
+    # checkpoints: comma-separated dirs; default is every checkpoint-* + final in the sft output_dir
+    cmd = ["python", "src/eval/select_checkpoint.py", "--config", "configs/eval_modal.yaml"]
+    if checkpoints is not None:
+        cmd += ["--checkpoints"] + [c.strip() for c in checkpoints.split(",")]
+    if backend is not None:
+        cmd += ["--backend", backend]
+    if limit is not None:
+        cmd += ["--limit", str(limit)]
     run_and_commit(cmd)
 
 

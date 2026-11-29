@@ -1,0 +1,29 @@
+# local paths. eval_modal.yaml is the same with volume paths, keep in sync
+
+# precision, attn_implementation and processor.max_pixels are read from here, not repeated
+sft_config: configs/sft.yaml
+
+paths:
+  cub_root: CUB_200_2011
+  splits: data/splits.json
+  images_csv: data/images.csv
+  taxonomy: data/taxonomy.json
+  model_path: sft_merged     # merged model (src/merge.py output), not a lora adapter
+  preds_dir: preds
+  select_merged_root: ckpt/select_merged   # select_checkpoint.py merges each checkpoint here
+
+infer:
+  tag: sft                   # preds file name prefix: {tag}__{mode}__{split}.jsonl
+  split: test                # train | val | test (ids from paths.splits)
+  mode: path                 # path | species_only
+  backend: vllm              # vllm | hf
+  batch_size: 16
+  max_new_tokens: 64
+  seed: 42
+  vllm:
+    max_model_len: 2048      # prompt ~300 tokens (234 image tokens at 448*448) + 64 new
+    gpu_memory_utilization: 0.85
+
+bootstrap:
+  n_resamples: 10000
+  seed: 42

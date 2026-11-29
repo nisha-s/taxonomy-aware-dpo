@@ -28,6 +28,9 @@ PATH_PROMPT = (
     "format: Order: <order>; Family: <family>; Genus: <genus>; Species: <species>"
 )
 
+# species-only baseline (eval "species_only" mode); metrics.py looks the path up in taxonomy.json
+SPECIES_PROMPT = "Identify the bird in this image. Answer with only its species name."
+
 
 # ---------------------------------------------------------------------------
 # Config and data

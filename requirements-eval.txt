@@ -1,0 +1,8 @@
+# eval image only (modal_app.py eval_image). separate from requirements.txt because vllm 0.34.0
+# pins torch==2.14.0 and transformers<5.23, while training uses torch 2.15 + transformers 5.24.1.
+vllm==0.34.0
+transformers==5.22.2
+peft==0.22.0
+accelerate==1.16.0
+pyyaml
+numpy
