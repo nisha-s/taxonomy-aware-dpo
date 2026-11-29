@@ -1,0 +1,20 @@
+{
+  "frozen_at": "2026-11-29T18:26:29",
+  "seed": 42,
+  "taxonomy_commit": "672495a3ca2ed4c90ea0c22604d83c9fc9cc6862",
+  "counts": {
+    "random": 10788,
+    "visual": 10788,
+    "taxonomy": 10788
+  },
+  "sha256": {
+    "pairs/random.jsonl": "445605ff64f7e6667e88de4329d1d7980ef390712ff1f1310b04a295e284e9c9",
+    "pairs/visual.jsonl": "af805e392e1c286fb349e253e086e6903445b51f10199a9f7a473c43ae3389aa",
+    "pairs/taxonomy.jsonl": "fc375e442cfdd77d0eaf876497bfad11aaa33db0b1f80c156bfa05363a702af8",
+    "pairs/stats.csv": "7b279915e5bd61256e7e83baf7d93be5dcf8ac8a44c6bbe090f36d16715af6d3",
+    "scores/train_crossfit_logits.npy": "db1f82b09c4574670fa15a70f9d70d27448c25ffc6bf1bb6d24366d8eac1abd1",
+    "data/taxonomy.json": "7c887e417cd8f0339fdd1c53c4698aad4c5206f27272cf590b6fff0723bb78ff",
+    "data/splits.json": "27d0608527f8ffc16b43b5d7301a08fa89d370b88fd98bcf1be344abae59f121",
+    "data/sft_train.jsonl": "3c0e92b2241f3aa01e7d0e290cb102a886ddbb7e8ce4638ca407355c3b203cfb"
+  }
+}

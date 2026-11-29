@@ -1,46 +1,31 @@
-# Config for src/sft.py and src/merge.py with Colab / Google Drive paths.
-# configs/sft_modal.yaml is the same file with Modal Volume paths; keep the two in sync.
-# Every path and hyperparameter used by those scripts lives here; the scripts hardcode nothing.
+# drive paths. sft_modal.yaml is the same with volume paths, keep in sync
 
 model_name: Qwen/Qwen2.5-VL-3B-Instruct
 
-# bf16 is the project standard (Modal A100; also works on a Colab L4).
-# fp16 still works if you set it here (e.g. a T4, which has no bf16).
-# Must be the same for every run in the project (SFT, DPO, evaluation).
+# keep the same for sft, dpo and eval. fp16 also works (t4 has no bf16)
 precision: bf16
 
-# "sdpa" is built into PyTorch and works on Colab without extra installs.
-# ("flash_attention_2" would need the flash-attn package, and FlashAttention 2 does not support T4.)
 attn_implementation: sdpa
 
 paths:
-  # CUB is re-extracted here every Colab session. image_path in the jsonl is relative to this.
   cub_root: /content/CUB_200_2011
   train_jsonl: /content/drive/MyDrive/tadpo/data/sft_train.jsonl
   val_jsonl: /content/drive/MyDrive/tadpo/data/sft_val.jsonl
-  # Real runs: LoRA checkpoints (checkpoint-100, checkpoint-200, ...), the CSV log and run info.
   output_dir: /content/drive/MyDrive/tadpo/ckpt/sft
-  # --limit runs go to a separate folder so a test run can never be "resumed" into the real run.
+  # separate dir so a test run never gets resumed into the real one
   test_output_dir: /content/drive/MyDrive/tadpo/ckpt/sft_limit_test
-  # src/merge.py writes the merged model here (saved in `precision`).
   merged_dir: /content/drive/MyDrive/tadpo/ckpt/sft_merged
   log_csv_name: train_log.csv
 
 processor:
-  # 448 * 448 = 200704. This is a CAP: larger images are downscaled to at most this many pixels.
-  # Must be identical for SFT, DPO and evaluation.
+  # 448*448 cap. must match across sft, dpo and eval
   max_pixels: 200704
 
 lora:
   r: 16
   alpha: 32
   dropout: 0.05
-  # Regex that PEFT matches against the FULL module name (re.fullmatch).
-  # In transformers 5.x, language-model layers are named
-  #   model.language_model.layers.<i>.self_attn.{q,k,v,o}_proj
-  #   model.language_model.layers.<i>.mlp.{gate,up,down}_proj
-  # while the vision tower is model.visual.blocks.<i>.attn.qkv / .mlp.{gate,up,down}_proj.
-  # Plain names like "gate_proj" would also hit the vision MLPs, so we anchor on "language_model".
+  # anchored on language_model: bare names like gate_proj also match the vision mlp
   target_modules_regex: 'model\.language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
 
 training:
@@ -48,12 +33,11 @@ training:
   num_train_epochs: 1
   learning_rate: 1.0e-4
   lr_scheduler_type: cosine
-  warmup_ratio: 0.03          # converted to an integer number of warmup steps in sft.py
+  warmup_ratio: 0.03
   weight_decay: 0.0
   max_grad_norm: 1.0
 
-  # per_device_train_batch_size * gradient_accumulation_steps * num_gpus must equal effective_batch_size.
-  # sft.py stops with an error if it doesn't.
+  # sft.py checks batch * accum * gpus == effective_batch_size
   per_device_train_batch_size: 2
   gradient_accumulation_steps: 8
   effective_batch_size: 16
@@ -61,16 +45,15 @@ training:
 
   logging_steps: 10
   save_steps: 100
-  save_total_limit: 10        # keep all ~4 checkpoints (338 steps / 100): the best SFT checkpoint is picked later by validation species accuracy
-  eval_steps: 100             # eval loss on sft_val.jsonl; 600 images, roughly 1-2 min each time
+  save_total_limit: 10        # keep every checkpoint, best one is picked later on val accuracy
+  eval_steps: 100
   dataloader_num_workers: 2
 
-  # Used only with --limit N (quick test run).
+  # --limit only
   limit_max_steps: 20
-  limit_save_steps: 10        # small, so the test run also exercises checkpoint saving + resume
+  limit_save_steps: 10        # small so the test run also hits save + resume
 
 merge:
-  # Which checkpoint src/merge.py uses when --checkpoint is not given:
-  # "latest" = newest complete checkpoint-* folder, "final" = <output_dir>/final, or a full path.
+  # latest | final | full path
   checkpoint: final
   max_new_tokens: 64
