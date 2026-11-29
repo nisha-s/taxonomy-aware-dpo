@@ -8,7 +8,12 @@ Usage (from the repo root, on Colab):
     python src/sft.py --config configs/sft.yaml --limit 20   # quick test: 20 images, 20 steps
 
 Design choices (see configs/sft.yaml for the values):
-  * bf16 base weights + fp32 LoRA adapters (bf16 compute), no quantization.
+  * Two precision modes, chosen by `precision` in the config (no quantization in either):
+      - "fp16" (T4 and other GPUs without bf16): fp16 base weights, fp16 autocast compute,
+        fp32 LoRA adapters, and a gradient scaler (Trainer fp16=True) against fp16 underflow.
+        Before training we run one fp16 forward pass and stop if it gives NaN/inf, and during
+        training we stop if the logged loss is NaN/inf 3 logging events in a row.
+      - "bf16" (L4/A100 and newer): bf16 base weights, bf16 compute, fp32 LoRA adapters.
   * LoRA only on the language model's attention and MLP projections; vision tower and
     projector ("merger") stay frozen. We print every trainable parameter to prove it.
   * Loss only on the answer tokens (+ the <|im_end|> that ends the answer).
@@ -30,6 +35,7 @@ from transformers import Trainer, TrainerCallback, TrainingArguments, set_seed
 
 from common import (
     build_messages,
+    get_torch_dtype,
     load_config,
     load_image,
     load_jsonl,
@@ -228,10 +234,43 @@ def check_trainable_parameters(model, output_dir):
     if len(trainable_names) != expected:
         raise RuntimeError(f"Expected {expected} LoRA tensors ({num_layers} layers x 7 x 2), "
                            f"found {len(trainable_names)}")
-    # 4) fp32 LoRA adapters (the frozen base model stays bf16).
+    # 4) fp32 LoRA adapters (the frozen base model stays fp16/bf16).
+    #    In fp16 mode this is required, not just nicer: the Trainer's GradScaler refuses to unscale
+    #    fp16 gradients ("Attempting to unscale FP16 gradients"), so trainable params must be fp32.
     if dtypes != {torch.float32}:
         raise RuntimeError(f"LoRA weights should be fp32, found {dtypes}")
     print("[trainable] OK: only language-model LoRA weights (fp32) are trainable; vision is frozen.")
+
+
+def check_fp16_forward(model, collator, rows):
+    """Run one forward pass under fp16 autocast and stop if the loss or logits are NaN/inf.
+
+    fp16 can only represent values up to ~65504, so a model trained in bf16 can overflow in fp16.
+    Checking 2 real training examples before training catches that in seconds instead of
+    discovering a NaN loss after an hour.
+    """
+    batch = collator(rows)  # includes labels, so the model also returns a loss
+    model.to("cuda")        # the Trainer would move it later anyway
+    for key in batch:
+        batch[key] = batch[key].to(model.device)
+
+    model.eval()  # turn off LoRA dropout for a deterministic check
+    with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.float16):
+        outputs = model(**batch)
+    model.train()
+
+    loss_is_finite = bool(torch.isfinite(outputs.loss).item())
+    logits_are_finite = bool(torch.isfinite(outputs.logits).all().item())
+    print(f"[fp16 check] loss = {outputs.loss.item():.4f}, loss finite: {loss_is_finite}, "
+          f"logits finite: {logits_are_finite}")
+    del outputs
+    torch.cuda.empty_cache()
+    if not (loss_is_finite and logits_are_finite):
+        raise RuntimeError(
+            "fp16 forward pass produced NaN/inf (fp16 overflow). This model cannot be trained in fp16 "
+            "as-is; use precision: bf16 on a GPU that supports it (L4/A100)."
+        )
+    print("[fp16 check] OK: fp16 forward pass gives a finite loss and finite logits.")
 
 
 # ---------------------------------------------------------------------------
@@ -294,6 +333,37 @@ class CSVLoggerCallback(TrainerCallback):
             csv.writer(f).writerow([row[c] for c in self.COLUMNS])
 
 
+class StopOnNonFiniteLossCallback(TrainerCallback):
+    """Stop training with a clear error if the logged training loss is NaN/inf several logs in a row.
+
+    In fp16 the gradient scaler occasionally skips a step (inf gradients) and lowers its scale;
+    that is normal and does not make the logged loss NaN. A loss that stays NaN/inf for
+    `max_bad_logs` logging events in a row means training has diverged, so we stop instead of
+    wasting GPU hours and checkpoints.
+    """
+
+    def __init__(self, max_bad_logs=3):
+        self.max_bad_logs = max_bad_logs
+        self.bad_logs_in_a_row = 0
+
+    def on_log(self, args, state, control, logs=None, **kwargs):
+        logs = logs or {}
+        if "loss" not in logs:
+            return  # eval logs and the end-of-training summary
+        if math.isfinite(logs["loss"]):
+            self.bad_logs_in_a_row = 0
+            return
+        self.bad_logs_in_a_row += 1
+        print(f"[nan check] WARNING: training loss is {logs['loss']} at step {state.global_step} "
+              f"({self.bad_logs_in_a_row}/{self.max_bad_logs} in a row)")
+        if self.bad_logs_in_a_row >= self.max_bad_logs:
+            raise RuntimeError(
+                f"Training loss was NaN/inf for {self.max_bad_logs} logging events in a row "
+                f"(last at step {state.global_step}). Training has diverged; stopping. "
+                "Check the fp16 forward check output, or try precision: bf16 on an L4/A100."
+            )
+
+
 def find_resumable_checkpoint(output_dir):
     """Return the newest COMPLETE checkpoint-<step> folder in output_dir, or None.
 
@@ -339,9 +409,18 @@ def main():
     lora_cfg = config["lora"]
     is_test_run = args.limit is not None
 
+    precision = config["precision"]
+    get_torch_dtype(precision)  # raises ValueError unless precision is "fp16" or "bf16"
+
     if not torch.cuda.is_available():
-        raise RuntimeError("No GPU found. In Colab: Runtime > Change runtime type > L4 GPU.")
-    print(f"[setup] GPU: {torch.cuda.get_device_name(0)}")
+        raise RuntimeError("No GPU found. In Colab: Runtime > Change runtime type > T4 or L4 GPU.")
+    capability = torch.cuda.get_device_capability()
+    print(f"[setup] GPU: {torch.cuda.get_device_name(0)}, compute capability {capability}, "
+          f"precision: {precision}")
+    # bf16 needs compute capability 8.0+ (Ampere: A100, L4, ...). A T4 is 7.5.
+    if precision == "bf16" and capability < (8, 0):
+        raise RuntimeError(f"This GPU (compute capability {capability}) has no bf16 support. "
+                           "Set precision: fp16 in the config.")
 
     output_dir = paths["test_output_dir"] if is_test_run else paths["output_dir"]
     os.makedirs(output_dir, exist_ok=True)
@@ -380,7 +459,7 @@ def main():
     check_label_masking(collator, train_rows[0])
 
     # --- Model + LoRA ----------------------------------------------------------------------
-    model = load_model(config["model_name"], config["attn_implementation"])
+    model = load_model(config["model_name"], config["attn_implementation"], precision)
     model.config.use_cache = False  # the KV cache is useless during training and conflicts with checkpointing
 
     # Freeze everything explicitly. get_peft_model also does this, but being explicit makes the
@@ -402,11 +481,14 @@ def main():
         bias="none",
         task_type="CAUSAL_LM",
     )
-    # Base weights stay bf16 and compute runs in bf16 (bf16=True in TrainingArguments), but the LoRA
-    # adapters are fp32: PEFT's default (autocast_adapter_dtype=True) upcasts them, so small Adam
-    # updates are not rounded away as they would be in bf16.
+    # Base weights stay fp16/bf16 and compute runs in that precision (fp16=True / bf16=True in
+    # TrainingArguments), but the LoRA adapters are fp32: PEFT's default (autocast_adapter_dtype=True)
+    # upcasts them, so small Adam updates are not rounded away. In fp16 mode fp32 adapters are also
+    # required by the gradient scaler (see check_trainable_parameters).
     model = get_peft_model(model, lora_config)
     check_trainable_parameters(model, output_dir)
+    if precision == "fp16":
+        check_fp16_forward(model, collator, train_rows[:2])
 
     # --- Schedule ------------------------------------------------------------------------
     steps_per_epoch = math.ceil(len(train_rows) / effective)
@@ -437,7 +519,10 @@ def main():
         warmup_steps=warmup_steps,
         weight_decay=train_cfg["weight_decay"],
         max_grad_norm=train_cfg["max_grad_norm"],
-        bf16=True,
+        # Exactly one of these is True. fp16=True also turns on the gradient scaler (GradScaler),
+        # which scales the loss up so small fp16 gradients don't underflow to zero.
+        fp16=(precision == "fp16"),
+        bf16=(precision == "bf16"),
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
         logging_steps=train_cfg["logging_steps"],
@@ -462,7 +547,8 @@ def main():
         eval_dataset=JsonlRows(val_rows),
         data_collator=collator,
         processing_class=processor,  # saved into each checkpoint, so merge/eval get the same max_pixels
-        callbacks=[CSVLoggerCallback(csv_path)],
+        # CSV logger first, so a NaN loss is written to the CSV before the NaN check can stop training.
+        callbacks=[CSVLoggerCallback(csv_path), StopOnNonFiniteLossCallback(max_bad_logs=3)],
     )
 
     # --- Train (resuming if a previous session died) -------------------------------------
