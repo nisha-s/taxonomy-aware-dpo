@@ -1,9 +1,10 @@
-"""Helpers shared by sft.py, merge.py and (later) evaluation / DPO scripts.
+"""Helpers shared by sft.py, merge.py, the Task B scripts (features, classifier, DPO, analysis) and evaluation.
 
 Keeping prompt construction, image loading and processor settings in ONE place means
 training and evaluation cannot silently drift apart (e.g. different max_pixels).
 """
 
+import csv
 import datetime
 import json
 import os
@@ -11,7 +12,9 @@ import re
 import subprocess
 import sys
 import unicodedata
+from pathlib import Path
 
+import numpy as np
 import torch
 import yaml
 from PIL import Image
@@ -230,3 +233,113 @@ def write_run_info(output_dir, config, extra=None):
     print(f"[run info] wrote {path}")
     print(f"[run info] git commit {commit} (uncommitted changes: {dirty}), GPU: {info['gpu_name']}")
     return info
+
+
+# ---------------------------------------------------------------------------
+# Task B: paths, fixed settings, answer format and the taxonomy tree
+# (used by src/features, src/classifier, src/train/dpo.py and src/analysis)
+#
+# Data conventions (from Part A):
+# - image_id   = CUB's integer id from images.txt
+# - image_path = relative to the CUB root, e.g. images/001.Black_footed_Albatross/xxx.jpg
+# - class index for score columns = class_id - 1 (0..199, in taxonomy.json order)
+# - row i of any per-split array (features, scores) = image splits[split][i]
+# ---------------------------------------------------------------------------
+
+# Paths. On Modal, modal_app.py sets TADPO_ROOT=/vol and TADPO_CUB=/vol/CUB_200_2011.
+ROOT = Path(os.environ.get("TADPO_ROOT", "/content/drive/MyDrive/tadpo"))
+CUB_DIR = Path(os.environ.get("TADPO_CUB", "/content/CUB_200_2011"))
+DATA = Path(REPO_ROOT) / "data"  # taxonomy, splits, images.csv are in the repo
+FEATURES = ROOT / "features"
+SCORES = ROOT / "scores"
+PAIRS = ROOT / "pairs"
+PREDS = ROOT / "preds"
+RESULTS = ROOT / "results"
+CKPT = ROOT / "ckpt"
+
+SEED = 42
+N_CLASSES = 200
+SPLIT_SIZES = {"train": 5394, "val": 600, "test": 5794}
+
+# The SFT config is the one source for the model, image size and LoRA settings (shared contracts in README).
+# DPO adds a NEW LoRA of the same size on the same modules.
+SFT_CONFIG = load_config(os.path.join(REPO_ROOT, "configs", "sft.yaml"))
+MODEL_ID = SFT_CONFIG["model_name"]
+MAX_PIXELS = SFT_CONFIG["processor"]["max_pixels"]
+LORA = SFT_CONFIG["lora"]  # r, alpha, dropout, target_modules_regex
+LEVELS = ["order", "family", "genus", "species"]
+
+
+def write_json(obj, path):
+    path = Path(path)
+    tmp = Path(str(path) + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2, ensure_ascii=False))
+    tmp.replace(path)
+
+
+def write_jsonl(rows, path):
+    path = Path(path)
+    tmp = Path(str(path) + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    tmp.replace(path)
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text())
+
+
+def read_jsonl(path):
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def load_taxonomy(data_dir=DATA):
+    tax = json.loads((Path(data_dir) / "taxonomy.json").read_text())
+    assert [e["class_id"] for e in tax] == list(range(1, N_CLASSES + 1)), "taxonomy.json out of order"
+    return tax
+
+
+def load_splits(data_dir=DATA):
+    splits = json.loads((Path(data_dir) / "splits.json").read_text())
+    for k, n in SPLIT_SIZES.items():
+        assert len(splits[k]) == n, f"splits[{k}] has {len(splits[k])} ids, expected {n}"
+    return splits
+
+
+def load_images(data_dir=DATA):
+    """image_id -> {"image_path", "class_id", "split"}, from Part A's data/images.csv."""
+    with open(Path(data_dir) / "images.csv", newline="") as f:
+        return {
+            int(r["image_id"]): {"image_path": r["image_path"], "class_id": int(r["class_id"]), "split": r["split"]}
+            for r in csv.DictReader(f)
+        }
+
+
+def render_path(e):
+    """The ONE answer format used for SFT targets, DPO chosen and DPO rejected."""
+    return f"Order: {e['order']}; Family: {e['family']}; Genus: {e['genus']}; Species: {e['species']}"
+
+
+def path_dict(e):
+    """Prediction dict in the preds/*.jsonl format: {order, family, genus, species}."""
+    return {lvl: e[lvl] for lvl in LEVELS}
+
+
+class Tree:
+    """Taxonomy tree distances (same semantics as Part A's notebook)."""
+
+    def __init__(self, tax):
+        self.n = len(tax)
+        # integer id per name; only equality matters (Part A uses pd.factorize, same result)
+        ids = lambda lvl: np.unique([e[lvl] for e in tax], return_inverse=True)[1]  # noqa: E731
+        o, f, g = ids("order"), ids("family"), ids("genus")
+        # depth of the deepest shared ancestor (valid because the taxonomy is a proper tree)
+        self.depth = ((o[:, None] == o) * 1 + (f[:, None] == f) * 1 + (g[:, None] == g) * 1).astype(np.int8)
+        np.fill_diagonal(self.depth, 4)
+
+    def distance(self, a, b):
+        """Edges between two species (0-based class index) via their nearest shared ancestor.
+        Siblings = 2, max = 8."""
+        return 0 if a == b else 2 * (4 - int(self.depth[a, b]))

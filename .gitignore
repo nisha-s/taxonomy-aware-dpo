@@ -1,3 +1,13 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.DS_Store
+# Task B outputs live on Drive / the Modal volume, not in git
+/features/
+/scores/
+/preds/
+/results/
+/ckpt/
+*.npy
+*.safetensors

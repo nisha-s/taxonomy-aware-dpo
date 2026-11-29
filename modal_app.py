@@ -1,10 +1,14 @@
-"""sft on modal. run from the repo root; local src/, configs/, data/, pairs/ get copied in.
+"""sft and dpo on modal. run from the repo root; local src/, configs/, data/, pairs/ get copied in.
 
   modal run modal_app.py::prepare_data
   modal run modal_app.py::train --limit 20
   modal run --detach modal_app.py::train
   modal run modal_app.py::merge --sft-output-dir /vol/ckpt/sft_limit_test --checkpoint final --output-dir /vol/ckpt/sft_merged_limit_test
   modal run modal_app.py::merge
+
+  modal run modal_app.py::dpo --variant random --lr 5e-6 --max-steps 5 --model Qwen/Qwen2.5-VL-3B-Instruct --name smoke_test
+  modal run --detach modal_app.py::dpo --variant random --lr 5e-6 --max-steps 150 --name lrcheck_random_lr5e-6
+  modal run --detach modal_app.py::dpo --variant visual --lr <picked lr>
 """
 
 import json
@@ -12,6 +16,7 @@ import os
 import shutil
 import subprocess
 import tarfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -47,7 +52,12 @@ image = (
     # pypi wheels bundle cuda, so no cuda base image
     .pip_install("torch==2.15.0", "torchvision==0.29.2")
     .pip_install_from_requirements(str(LOCAL_REPO / "requirements.txt"))
-    .env({"HF_HOME": f"{VOLUME_PATH}/hf_cache"})  # weights download once
+    .env({
+        "HF_HOME": f"{VOLUME_PATH}/hf_cache",  # weights download once
+        # where src/train/dpo.py finds pairs/, ckpt/ and the images (see src/common.py)
+        "TADPO_ROOT": VOLUME_PATH,
+        "TADPO_CUB": CUB_ROOT,
+    })
     # add_local_* has to come last in modal 1.x
     .add_local_dir(LOCAL_REPO / "src", f"{REMOTE_REPO}/src", ignore=["**/__pycache__"])
     .add_local_dir(LOCAL_REPO / "configs", f"{REMOTE_REPO}/configs")
@@ -162,6 +172,28 @@ def merge(checkpoint: str | None = None, sft_output_dir: str | None = None, outp
     if output_dir is not None:
         cmd += ["--output-dir", output_dir]
     run_and_commit(cmd)
+
+
+# dpo.py resumes from the newest complete checkpoint and refuses a resume with different settings.
+# Saves the volume every minute while it trains, so if the container dies Modal's retry resumes from the
+# last checkpoint. Different runs write different ckpt/ dirs, so runs can go at the same time.
+@app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
+              retries=modal.Retries(max_retries=2, initial_delay=30.0))
+def dpo(variant: str, lr: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
+    cmd = ["python", "-u", "-m", "src.train.dpo", "--variant", variant, "--lr", lr, "--max_steps", str(max_steps)]
+    if name is not None:
+        cmd += ["--name", name]
+    if model is not None:
+        cmd += ["--model", model]
+    print("[modal] running:", " ".join(cmd))
+    proc = subprocess.Popen(cmd, cwd=REMOTE_REPO)
+    while proc.poll() is None:
+        time.sleep(60)
+        volume.commit()
+    volume.commit()
+    print("[modal] Volume committed")
+    if proc.returncode != 0:
+        raise RuntimeError(f"Command failed with exit code {proc.returncode}: {' '.join(cmd)}")
 
 
 # plain `modal run modal_app.py` just prints usage, never starts a gpu
