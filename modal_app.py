@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import tarfile
 import urllib.request
 from pathlib import Path
 
@@ -22,7 +23,13 @@ LOCAL_REPO = Path(__file__).parent
 REMOTE_REPO = "/root/tadpo"
 VOLUME_PATH = "/vol"
 
-CUB_URL = "https://data.caltech.edu/records/65de6-vp158/files/CUB_200_2011.tgz?download=1"
+# tried in order. same archive (1150585339 bytes)
+CUB_URLS = [
+    "https://data.caltech.edu/records/65de6-vp158/files/CUB_200_2011.tgz?download=1",
+    "https://s3.amazonaws.com/fast-ai-imageclas/CUB_200_2011.tgz",
+]
+# caltech 403s the default Python-urllib user agent
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 CUB_TGZ = f"{VOLUME_PATH}/raw/CUB_200_2011.tgz"
 CUB_ROOT = f"{VOLUME_PATH}/CUB_200_2011"
 CUB_NUM_IMAGES = 11788
@@ -54,18 +61,41 @@ def count_lines(path):
         return sum(1 for line in f if line.strip() != "")
 
 
+def download_cub(urls, dest):
+    partial = dest + ".partial"
+    errors = []
+    for url in urls:
+        print(f"[prepare] downloading {url}")
+        try:
+            # urlopen follows redirects (caltech sends a 302 to a signed s3 url)
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=60) as response, open(partial, "wb") as f:
+                shutil.copyfileobj(response, f, length=16 * 1024 * 1024)
+            # reads the whole gzip stream, so a truncated or html file fails here
+            with tarfile.open(partial, "r:gz") as tar:
+                names = tar.getnames()
+            if "CUB_200_2011/images.txt" not in names:
+                raise ValueError("archive has no CUB_200_2011/images.txt")
+        except Exception as e:
+            errors.append(f"{url}: {type(e).__name__}: {e}")
+            print(f"[prepare] failed: {errors[-1]}")
+            if os.path.exists(partial):
+                os.remove(partial)
+            continue
+        # rename at the end so a broken download isn't mistaken for a finished one
+        os.rename(partial, dest)
+        print(f"[prepare] downloaded {os.path.getsize(dest) / 1e9:.2f} GB from {url}")
+        return
+    raise RuntimeError("could not download CUB from any source:\n  " + "\n  ".join(errors))
+
+
 @app.function(image=image, volumes={VOLUME_PATH: volume}, timeout=2 * 60 * 60)
 def prepare_data():
     if os.path.exists(CUB_TGZ):
         print(f"[prepare] {CUB_TGZ} already exists, skipping download")
     else:
         os.makedirs(os.path.dirname(CUB_TGZ), exist_ok=True)
-        partial = CUB_TGZ + ".partial"
-        print(f"[prepare] downloading {CUB_URL}")
-        urllib.request.urlretrieve(CUB_URL, partial)
-        # rename at the end so a broken download isn't mistaken for a finished one
-        os.rename(partial, CUB_TGZ)
-        print(f"[prepare] downloaded {os.path.getsize(CUB_TGZ) / 1e9:.2f} GB")
+        download_cub(CUB_URLS, CUB_TGZ)
 
     images_txt = os.path.join(CUB_ROOT, "images.txt")
     if os.path.exists(images_txt) and count_lines(images_txt) == CUB_NUM_IMAGES:
