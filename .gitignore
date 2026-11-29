@@ -1,3 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
+sft_merged/
+sft_test_adapter
+train_log.csv
+preds/
