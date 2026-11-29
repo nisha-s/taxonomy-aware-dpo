@@ -1,4 +1,4 @@
-"""sft on modal. run from the repo root; local src/, configs/, data/ get copied in.
+"""sft on modal. run from the repo root; local src/, configs/, data/, pairs/ get copied in.
 
   modal run modal_app.py::prepare_data
   modal run modal_app.py::train --limit 20
@@ -27,6 +27,7 @@ CUB_TGZ = f"{VOLUME_PATH}/raw/CUB_200_2011.tgz"
 CUB_ROOT = f"{VOLUME_PATH}/CUB_200_2011"
 CUB_NUM_IMAGES = 11788
 DATA_DIR = f"{VOLUME_PATH}/data"
+PAIRS_DIR = f"{VOLUME_PATH}/pairs"  # for dpo, sft doesn't read it
 EXPECTED_ROWS = {"sft_train.jsonl": 5394, "sft_val.jsonl": 600}
 
 app = modal.App("tadpo")
@@ -44,6 +45,7 @@ image = (
     .add_local_dir(LOCAL_REPO / "src", f"{REMOTE_REPO}/src", ignore=["**/__pycache__"])
     .add_local_dir(LOCAL_REPO / "configs", f"{REMOTE_REPO}/configs")
     .add_local_dir(LOCAL_REPO / "data", f"{REMOTE_REPO}/data")
+    .add_local_dir(LOCAL_REPO / "pairs", f"{REMOTE_REPO}/pairs")
 )
 
 
@@ -77,6 +79,8 @@ def prepare_data():
     # always overwrite so the volume matches the repo
     shutil.copytree(f"{REMOTE_REPO}/data", DATA_DIR, dirs_exist_ok=True)
     print(f"[prepare] copied data/ to {DATA_DIR}: {sorted(os.listdir(DATA_DIR))}")
+    shutil.copytree(f"{REMOTE_REPO}/pairs", PAIRS_DIR, dirs_exist_ok=True)
+    print(f"[prepare] copied pairs/ to {PAIRS_DIR}: {sorted(os.listdir(PAIRS_DIR))}")
     for name, expected in EXPECTED_ROWS.items():
         rows = count_lines(os.path.join(DATA_DIR, name))
         assert rows == expected, f"{name} has {rows} rows, expected {expected}"

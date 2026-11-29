@@ -15,7 +15,7 @@ LoRA fine-tuning of Qwen2.5-VL-3B-Instruct to output a bird's taxonomic path
 
 ## How to run SFT on Modal
 
-From the repo root. Modal copies your local `src/`, `configs/`, `data/`, so pull first.
+From the repo root. Modal copies your local `src/`, `configs/`, `data/`, `pairs/`, so pull first.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
