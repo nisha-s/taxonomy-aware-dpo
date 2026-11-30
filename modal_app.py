@@ -1,4 +1,4 @@
-"""sft on modal. run from the repo root; local src/, configs/, data/, pairs/ get copied in.
+"""sft and dpo on modal. run from the repo root; local src/, configs/, data/, pairs/ get copied in.
 
   modal run modal_app.py::prepare_data
   modal run modal_app.py::train --limit 20
@@ -9,6 +9,9 @@
   modal run --detach modal_app.py::select_checkpoint
   modal run modal_app.py::evaluate --split val --limit 20
   modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/checkpoint-300 --tag sft --split test
+
+  modal run modal_app.py::dpo --variant random --max-steps 5 --name smoke_test
+  modal run --detach modal_app.py::dpo --variant visual      # lr is fixed in src/train/dpo.py (DPO_LR)
 """
 
 import json
@@ -16,6 +19,7 @@ import os
 import shutil
 import subprocess
 import tarfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -50,7 +54,12 @@ volume = modal.Volume.from_name("tadpo-vol", create_if_missing=True)
 def with_repo(img):
     # add_local_* has to come last in modal 1.x
     return (
-        img.env({"HF_HOME": f"{VOLUME_PATH}/hf_cache"})  # weights download once
+        img.env({
+            "HF_HOME": f"{VOLUME_PATH}/hf_cache",  # weights download once
+            # where src/train/dpo.py finds pairs/, ckpt/ and the images (see src/common.py)
+            "TADPO_ROOT": VOLUME_PATH,
+            "TADPO_CUB": CUB_ROOT,
+        })
         .add_local_dir(LOCAL_REPO / "src", f"{REMOTE_REPO}/src", ignore=["**/__pycache__"])
         .add_local_dir(LOCAL_REPO / "configs", f"{REMOTE_REPO}/configs")
         .add_local_dir(LOCAL_REPO / "data", f"{REMOTE_REPO}/data")
@@ -201,7 +210,8 @@ def evaluate(model_path: str | None = None, tag: str | None = None, split: str |
 
 # merges every checkpoint (~7.5 GB each on the volume) and runs val inference for each
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=8 * 60 * 60)
-def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None):
+def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None,
+                      base_model: str | None = None, name: str | None = None):
     # checkpoints: comma-separated dirs; default is every checkpoint-* + final in the sft output_dir
     cmd = ["python", "src/eval/select_checkpoint.py", "--config", "configs/eval_modal.yaml"]
     if checkpoints is not None:
@@ -210,7 +220,34 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
         cmd += ["--backend", backend]
     if limit is not None:
         cmd += ["--limit", str(limit)]
+    if base_model is not None:  # DPO checkpoints: --base-model /vol/ckpt/sft_merged
+        cmd += ["--base-model", base_model]
+    if name is not None:
+        cmd += ["--name", name]
     run_and_commit(cmd)
+
+
+# dpo.py resumes from the newest complete checkpoint and refuses a resume with different settings.
+# Saves the volume every minute while it trains, so if the container dies Modal's retry resumes from the
+# last checkpoint. Different runs write different ckpt/ dirs, so runs can go at the same time.
+@app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
+              retries=modal.Retries(max_retries=2, initial_delay=30.0))
+def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
+    # no lr argument on purpose: it is fixed in src/train/dpo.py (DPO_LR), the same for all three runs
+    cmd = ["python", "-u", "-m", "src.train.dpo", "--variant", variant, "--max_steps", str(max_steps)]
+    if name is not None:
+        cmd += ["--name", name]
+    if model is not None:
+        cmd += ["--model", model]
+    print("[modal] running:", " ".join(cmd))
+    proc = subprocess.Popen(cmd, cwd=REMOTE_REPO)
+    while proc.poll() is None:
+        time.sleep(60)
+        volume.commit()
+    volume.commit()
+    print("[modal] Volume committed")
+    if proc.returncode != 0:
+        raise RuntimeError(f"Command failed with exit code {proc.returncode}: {' '.join(cmd)}")
 
 
 # plain `modal run modal_app.py` just prints usage, never starts a gpu

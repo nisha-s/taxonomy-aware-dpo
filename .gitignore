@@ -5,3 +5,12 @@ sft_merged/
 sft_test_adapter
 train_log.csv
 preds/
+.pytest_cache/
+.DS_Store
+# Task B outputs live on Drive / the Modal volume, not in git
+/features/
+/scores/
+/results/
+/ckpt/
+*.npy
+*.safetensors

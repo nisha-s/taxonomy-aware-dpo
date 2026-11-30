@@ -25,6 +25,9 @@ Usage (from the repo root):
     python src/merge.py --config configs/sft.yaml \
         --sft-output-dir /content/drive/MyDrive/tadpo/ckpt/sft_limit_test --checkpoint final \
         --output-dir /content/drive/MyDrive/tadpo/ckpt/sft_merged_limit_test
+    # a DPO checkpoint: its LoRA was trained on top of the merged SFT model, so merge it into that
+    python src/merge.py --config configs/sft_modal.yaml --base-model /vol/ckpt/sft_merged \
+        --checkpoint /vol/ckpt/dpo_visual_s42/checkpoint-100 --output-dir /vol/ckpt/select_merged/dpo_visual_s42_checkpoint-100
 """
 
 import argparse
@@ -72,6 +75,9 @@ def main():
                         help='where "latest" / "final" are looked up (default: paths.output_dir in config)')
     parser.add_argument("--output-dir", default=None,
                         help="where the merged model is written (default: paths.merged_dir in config)")
+    parser.add_argument("--base-model", default=None,
+                        help="model the LoRA was trained on (default: model_name in config). "
+                             "For a DPO checkpoint: the merged SFT model")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -93,6 +99,8 @@ def main():
     checkpoint_choice = args.checkpoint or config["merge"]["checkpoint"]
     checkpoint_path = resolve_checkpoint(checkpoint_choice, sft_output_dir)
     print(f"[merge] LoRA checkpoint: {checkpoint_path}")
+    base_model_path = args.base_model or config["model_name"]
+    print(f"[merge] base model: {base_model_path}")
 
     # One validation example to test generation before and after merging.
     example = load_jsonl(paths["val_jsonl"], limit=1)[0]
@@ -100,7 +108,7 @@ def main():
 
     # --- 1. Base model + LoRA ---------------------------------------------------------------
     processor = load_processor(config["model_name"], max_pixels)
-    base_model = load_model(config["model_name"], config["attn_implementation"], precision).to("cuda")
+    base_model = load_model(base_model_path, config["attn_implementation"], precision).to("cuda")
     lora_model = PeftModel.from_pretrained(base_model, checkpoint_path)
     lora_model.eval()
 
@@ -122,7 +130,7 @@ def main():
     os.makedirs(merged_dir, exist_ok=True)
     merged_model.save_pretrained(merged_dir)
     processor.save_pretrained(merged_dir)  # saves max_pixels with the model
-    write_run_info(merged_dir, config, extra={"merged_from_checkpoint": checkpoint_path})
+    write_run_info(merged_dir, config, extra={"merged_from_checkpoint": checkpoint_path, "base_model": base_model_path})
     print(f"[merge] saved merged {precision} model to {merged_dir}")
 
     # Free GPU memory before reloading.

@@ -18,6 +18,11 @@ LoRA fine-tuning of Qwen2.5-VL-3B-Instruct to output a bird's taxonomic path
 - `tests/`: metrics unit tests
 - `modal_app.py`: `prepare_data`, `train`, `merge`, `select_checkpoint`, `evaluate`
 - `requirements-eval.txt`: eval image (vllm pins its own torch/transformers)
+- `src/train/dpo.py`: the one DPO script for all three variants
+- `src/features/`, `src/classifier/`: vision-encoder features and the cross-fit classifier whose scores the pairs were built from
+- `src/analysis/`: tree-distance chart and distant-mistake table
+- `modal_app.py`: `prepare_data`, `train`, `merge`, `dpo`
+- `docs/task_b.md`: Task B notes (features, classifier, DPO settings, results so far)
 
 ## Shared contracts
 
@@ -92,3 +97,39 @@ python -m unittest discover -s tests -v
 
 `--limit` runs write `{tag}_limit{N}__...` so they never overwrite a full run.
 In the `--limit 20` run check `image tokens ...: hf N, vllm N` match and the first output looks like a path.
+
+## How to run DPO on Modal
+
+Needs `/vol/ckpt/sft_merged` (from `merge` above) and `prepare_data` (copies `pairs/` to the volume). All three
+runs use the same script and settings; only `--variant` changes. Each run writes its own `/vol/ckpt/<name>/`,
+so different runs can go at the same time. Rerun the same command to resume.
+
+The learning rate is fixed at **5e-6** in `src/train/dpo.py` (`DPO_LR`), so there is no `--lr` to get wrong.
+It was picked by the LR check (150 steps of DPO-random from `sft_merged`, val species accuracy): SFT 82.67%,
+lr 5e-6 83.50%, lr 5e-5 61.17% (5e-5 broke the answers: valid paths 96.5% -> 30%).
+
+```bash
+# full runs (675 steps, ~2.5 h each), written to /vol/ckpt/dpo_{variant}_s42
+modal run --detach modal_app.py::dpo --variant random      # A
+modal run --detach modal_app.py::dpo --variant visual      # B
+modal run --detach modal_app.py::dpo --variant taxonomy    # C
+
+# progress, and the results back to your machine
+modal volume get tadpo-vol /ckpt/dpo_visual_s42/log.jsonl -
+modal volume get tadpo-vol /ckpt/dpo_visual_s42 ./dpo_visual_s42
+```
+
+DPO checkpoints are LoRA adapters trained on top of `sft_merged`, so they are merged into **`sft_merged`**, not
+the base model (`--base-model`). Merged dirs and preds are named `<run>_<checkpoint>`.
+
+```bash
+# SFT val accuracy: the baseline the LR check compares against
+modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/sft_merged --tag sft --split val
+
+# pick a DPO run's checkpoint on val (example: visual; use your variant everywhere), then test with the best one
+modal run --detach modal_app.py::select_checkpoint --base-model /vol/ckpt/sft_merged --name select_dpo_visual_s42 \
+    --checkpoints /vol/ckpt/dpo_visual_s42/checkpoint-100,/vol/ckpt/dpo_visual_s42/checkpoint-200,/vol/ckpt/dpo_visual_s42/checkpoint-300,/vol/ckpt/dpo_visual_s42/checkpoint-400,/vol/ckpt/dpo_visual_s42/checkpoint-500,/vol/ckpt/dpo_visual_s42/checkpoint-600,/vol/ckpt/dpo_visual_s42/checkpoint-675
+modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/dpo_visual_s42_<best> --tag dpo_visual --split test
+```
+
+Use the tags `dpo_random`, `dpo_visual`, `dpo_taxonomy` for the test preds: `src/eval/summarize.py` looks for them.
