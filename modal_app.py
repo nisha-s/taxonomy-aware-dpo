@@ -211,7 +211,8 @@ def evaluate(model_path: str | None = None, tag: str | None = None, split: str |
 
 # merges every checkpoint (~7.5 GB each on the volume) and runs val inference for each
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=8 * 60 * 60)
-def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None):
+def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None,
+                      base_model: str | None = None, name: str | None = None):
     # checkpoints: comma-separated dirs; default is every checkpoint-* + final in the sft output_dir
     cmd = ["python", "src/eval/select_checkpoint.py", "--config", "configs/eval_modal.yaml"]
     if checkpoints is not None:
@@ -220,6 +221,10 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
         cmd += ["--backend", backend]
     if limit is not None:
         cmd += ["--limit", str(limit)]
+    if base_model is not None:  # DPO checkpoints: --base-model /vol/ckpt/sft_merged
+        cmd += ["--base-model", base_model]
+    if name is not None:
+        cmd += ["--name", name]
     run_and_commit(cmd)
 
 

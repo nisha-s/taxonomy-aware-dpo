@@ -117,4 +117,19 @@ modal volume get tadpo-vol /ckpt/dpo_visual_s42/log.jsonl -
 modal volume get tadpo-vol /ckpt/dpo_visual_s42 ./dpo_visual_s42
 ```
 
-Checkpoints are LoRA adapters on top of `sft_merged`: load with `PeftModel.from_pretrained(sft_model, ckpt_dir)`.
+DPO checkpoints are LoRA adapters trained on top of `sft_merged`, so they are merged into **`sft_merged`**, not
+the base model (`--base-model`). Merged dirs and preds are named `<run>_<checkpoint>`.
+
+```bash
+# SFT val accuracy: the baseline the LR check compares against
+modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/sft_merged --tag sft --split val
+
+# LR check: val-score both checkpoint-150s
+modal run --detach modal_app.py::select_checkpoint --base-model /vol/ckpt/sft_merged --name select_lrcheck \
+    --checkpoints /vol/ckpt/lrcheck_random_lr5e-6/checkpoint-150,/vol/ckpt/lrcheck_random_lr5e-5/checkpoint-150
+
+# pick a DPO run's checkpoint, then the test set with the best one
+modal run --detach modal_app.py::select_checkpoint --base-model /vol/ckpt/sft_merged --name select_dpo_visual_s42 \
+    --checkpoints /vol/ckpt/dpo_visual_s42/checkpoint-100,/vol/ckpt/dpo_visual_s42/checkpoint-200,...
+modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/dpo_visual_s42_<best> --tag dpo_visual --split test
+```

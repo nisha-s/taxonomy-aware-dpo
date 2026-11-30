@@ -12,8 +12,9 @@ C: SFT ────────────────────────�
 - Done: features, cross-fit scores, classifier+lookup baseline, DPO script (smoke-tested on Modal).
 - A froze the real pair files on Nov 29 from B's scores (`pairs/MANIFEST.json` lists the score file's hash, and
   it matches). They are in the repo's `pairs/`; `prepare_data` copies them to the volume.
-- Waiting on: C's `ckpt/sft_merged` (LR check and DPO need it) and D's val evaluation (to pick the LR and the
-  best DPO-visual checkpoint).
+- SFT is done: C's merged final checkpoint (best of 4 on val) is on the volume at `/vol/ckpt/sft_merged`.
+- LR check started Nov 29 (`lrcheck_random_lr5e-6`, `lrcheck_random_lr5e-5`). Its checkpoint-150s are scored on
+  val with `select_checkpoint --base-model /vol/ckpt/sft_merged` (README, "How to run DPO on Modal").
 
 ## Deliverables, in order
 

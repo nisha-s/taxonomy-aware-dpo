@@ -10,6 +10,10 @@ Usage (from the repo root):
     # every checkpoint-* plus final in the sft output_dir
     python src/eval/select_checkpoint.py --config configs/eval.yaml
     python src/eval/select_checkpoint.py --config configs/eval.yaml --checkpoints /vol/ckpt/sft/checkpoint-200 /vol/ckpt/sft/final
+    # DPO checkpoints: merged into the SFT model they were trained on, named <run>_<checkpoint>
+    python src/eval/select_checkpoint.py --config configs/eval_modal.yaml --base-model /vol/ckpt/sft_merged \
+        --checkpoints /vol/ckpt/lrcheck_random_lr5e-6/checkpoint-150 /vol/ckpt/lrcheck_random_lr5e-5/checkpoint-150 \
+        --name select_lrcheck
 """
 
 import argparse
@@ -68,6 +72,10 @@ def main():
                              "(default: every checkpoint-* and final in the sft output_dir)")
     parser.add_argument("--backend", default=None, choices=["vllm", "hf"])
     parser.add_argument("--limit", type=int, default=None, help="first N val images only (quick test)")
+    parser.add_argument("--base-model", default=None,
+                        help="model the checkpoints were trained on, for DPO checkpoints: the merged SFT model "
+                             "(default: the base model, i.e. SFT checkpoints)")
+    parser.add_argument("--name", default="select_checkpoint", help="name of the summary json in preds_dir")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -87,6 +95,8 @@ def main():
     results = []
     for ckpt in checkpoints:
         name = os.path.basename(os.path.normpath(ckpt))
+        if args.base_model:  # DPO runs all have a checkpoint-100 etc., so include the run folder
+            name = f"{os.path.basename(os.path.dirname(os.path.normpath(ckpt)))}_{name}"
         merged_dir = os.path.join(paths["select_merged_root"], name)
         tag = f"select_{name}"
 
@@ -94,8 +104,11 @@ def main():
         if os.path.isdir(os.path.join(merged_dir, "run_info")):
             print(f"[select] {merged_dir} exists, skipping merge")
         else:
-            run([sys.executable, "src/merge.py", "--config", config["sft_config"],
-                 "--checkpoint", ckpt, "--output-dir", merged_dir])
+            cmd = [sys.executable, "src/merge.py", "--config", config["sft_config"],
+                   "--checkpoint", ckpt, "--output-dir", merged_dir]
+            if args.base_model:
+                cmd += ["--base-model", args.base_model]
+            run(cmd)
 
         out = preds_path(paths["preds_dir"], tag, MODE, SPLIT, args.limit)
         if os.path.exists(out) and len(load_preds(out)) == expected_rows:
@@ -126,7 +139,7 @@ def main():
     print(f"[select] best: {best['checkpoint']} ({best['species_accuracy']:.2f}% val species accuracy)")
     print(f"[select] merged model: {best['merged_dir']}")
 
-    out_json = os.path.join(paths["preds_dir"], f"select_checkpoint{suffix}.json")
+    out_json = os.path.join(paths["preds_dir"], f"{args.name}{suffix}.json")
     with open(out_json, "w") as f:
         json.dump({"split": SPLIT, "mode": MODE, "limit": args.limit, "best": best, "results": results}, f, indent=2)
     print(f"[select] wrote {out_json}")
