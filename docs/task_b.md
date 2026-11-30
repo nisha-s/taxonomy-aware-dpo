@@ -24,7 +24,7 @@ C: SFT ────────────────────────�
 | 1 | GitHub repo + shared Drive folder | none | this repo | none |
 | 2 | Image features from the **frozen** Qwen2.5-VL-3B vision encoder | `data/splits.json`, CUB images | `features/{train,val,test}.npy` (+ `_ids.json`) | T4 |
 | 3 | Linear classifier, **5-fold cross-fit** on train | features | `scores/train_crossfit_logits.npy` (5394×200), `scores/train_crossfit_ids.json` | CPU |
-| 4 | Classifier + lookup baseline | features, `taxonomy.json` | `preds/classifier__lookup__{val,test}.jsonl` | CPU |
+| 4 | Classifier + lookup baseline | features, `taxonomy.json` | `preds/classifier__species_only__{val,test}.jsonl` | CPU |
 | 5 | **DPO script** `src/train/dpo.py`, tested on the base model | `pairs/*.jsonl` | the script everyone uses | A100 |
 | 6 | **LR check**: ~150 steps of DPO-**random** at 5e-6 and 5e-5 | `ckpt/sft_merged`, `pairs/random.jsonl` | the chosen LR for all three runs | A100 |
 | 7 | Train **DPO-visual**, val-check every checkpoint, test-eval the best | `pairs/visual.jsonl` | `ckpt/dpo_visual_s42/`, `preds/dpo_visual_s42__*` | A100 |
@@ -41,17 +41,19 @@ C: SFT ────────────────────────�
 - **Pair file fields** B's DPO loader needs: `image_path`, `prompt`, `chosen`, `rejected`
   (plus `pair_id`, `image_id`). Ignore the extras (`slot`, `neg_rank`, `tree_distance`, ...).
   2 pairs/image → **10,788 pairs per variant**.
-- **Preds format** (D's): one row per image `{image_id, raw_output, pred: {order, family, genus, species} | null, valid}`,
-  file name `preds/{model}__{mode}__{split}.jsonl`. A's analysis splits on `__` and expects all 5,794 test ids.
+- **Preds format** (D's `src/eval/infer.py`): one row per image `{image_id, raw_output}`, file name
+  `preds/{tag}__{mode}__{split}.jsonl`, mode `path` or `species_only`. Anything that reads preds parses
+  `raw_output` with D's `TaxonomyEvaluator` (`src/eval/metrics.py`), so every table and chart scores the same way.
+  The classifier baseline writes `raw_output` = the species name, i.e. the `species_only` format.
 
 ## How to run
 
 | Step | Command | Where | Writes |
 |---|---|---|---|
 | 2. Features | `python -m src.features.extract` | Mac (MPS) or T4 | `features/{split}.npy`, `features/{split}_ids.json` |
-| 3–4. Classifier | `python -m src.classifier.crossfit` | CPU | `scores/train_crossfit_logits.npy`, `scores/train_crossfit_ids.json`, `preds/classifier__lookup__{val,test}.jsonl` |
+| 3–4. Classifier | `python -m src.classifier.crossfit` | CPU | `scores/train_crossfit_logits.npy`, `scores/train_crossfit_ids.json`, `preds/classifier__species_only__{val,test}.jsonl` |
 | 5–7. DPO (LR check, DPO-visual) | `modal run modal_app.py::dpo --variant ...` (LR fixed in `dpo.py`, see README) | Modal A100 | `ckpt/<name>/checkpoint-*`, `log.jsonl` |
-| 8. Analysis | `python -m src.analysis.tree_distance [--mode unrestricted]` | CPU | `results/analysis_B_*.csv`, `results/figures/B_tree_distance.{png,pdf}` |
+| 8. Analysis | `python -m src.analysis.tree_distance --config configs/eval.yaml --split test` | CPU | `results/analysis_B_*_test.csv`, `results/B_tree_distance_test.{png,pdf}` |
 
 `data/` is read from the repo. Locally, point the scripts at your copy of the Drive folder and CUB first:
 ```bash
@@ -130,5 +132,5 @@ with the SFT model and use the LR that clearly moves it for **all three** runs.
 
 ## Open questions for the team
 
-1. **D**: OK to name the classifier baseline's preds `classifier__lookup__{split}.jsonl`?
+1. **D**: the classifier baseline is `classifier__species_only__{split}.jsonl` and is a row in `summarize.py`.
 2. **Everyone:** all three DPO runs use `modal_app.py::dpo` (same GPU, bf16, same settings; plan rule 2).
