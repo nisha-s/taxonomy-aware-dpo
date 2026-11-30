@@ -1,0 +1,6 @@
+category,images
+both confused a relative,736
+"dpo_taxonomy right, dpo_visual confused a relative",19
+"dpo_taxonomy right, dpo_visual wrong (any)",20
+"dpo_visual right, dpo_taxonomy confused a relative",12
+"dpo_visual right, dpo_taxonomy wrong (any)",18

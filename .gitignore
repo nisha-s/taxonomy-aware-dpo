@@ -13,3 +13,4 @@ preds/
 /ckpt/
 *.npy
 *.safetensors
+/pairs_rebuilt/
