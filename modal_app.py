@@ -208,6 +208,18 @@ def evaluate(model_path: str | None = None, tag: str | None = None, split: str |
     run_and_commit(score_cmd)
 
 
+# the Bottleneck paper's CUB multiple-choice benchmark on one merged model (src/eval/mcq_eval.py)
+@app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
+def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None = None, limit: int | None = None):
+    cmd = ["python", "src/eval/mcq_eval.py", "--config", "configs/eval_modal.yaml",
+           "--model-path", model_path, "--tag", tag, "--scoring", scoring]
+    if max_pixels is not None:
+        cmd += ["--max-pixels", str(max_pixels)]
+    if limit is not None:
+        cmd += ["--limit", str(limit)]
+    run_and_commit(cmd)
+
+
 # merges every checkpoint (~7.5 GB each on the volume) and runs val inference for each
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=8 * 60 * 60)
 def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None,

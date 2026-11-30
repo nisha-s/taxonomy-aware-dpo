@@ -16,12 +16,19 @@ LoRA fine-tuning of Qwen2.5-VL-3B-Instruct to output a bird's taxonomic path
 - `src/eval/select_checkpoint.py`: merge + val-score every sft checkpoint, name the best
 - `configs/eval_modal.yaml`: eval config for Modal (`configs/eval.yaml` is the same with local paths)
 - `tests/`: metrics unit tests
-- `modal_app.py`: `prepare_data`, `train`, `merge`, `select_checkpoint`, `evaluate`
+- `modal_app.py`: `prepare_data`, `train`, `merge`, `select_checkpoint`, `evaluate`, `dpo`, `mcq_evaluate`
 - `requirements-eval.txt`: eval image (vllm pins its own torch/transformers)
+- `data_and_pairs.py`: Part A. Builds `data/` (taxonomy, splits, images.csv, sft jsonl) and `pairs/` from CUB and
+  the classifier scores. Re-running it reproduces both byte for byte (it checks `pairs/MANIFEST.json`)
 - `src/train/dpo.py`: the one DPO script for all three variants
 - `src/features/`, `src/classifier/`: vision-encoder features and the cross-fit classifier whose scores the pairs were built from
-- `src/analysis/`: tree-distance chart and distant-mistake table
-- `modal_app.py`: `prepare_data`, `train`, `merge`, `dpo`
+- `src/eval/summarize.py`: results table, paired bootstrap CIs, main poster chart
+- `src/analysis/`: tree-distance chart and distant-mistake table (`tree_distance.py`), close-relative
+  confusions, DPO-taxonomy vs DPO-visual head to head and example images (`close_relatives.py`)
+- `src/eval/mcq_eval.py`, `src/eval/mcq_metrics.py`, `data/mcq/`: the Bottleneck paper's CUB multiple-choice
+  benchmark (Tan et al. 2026) on our models
+- `test_preds/`: the final test predictions of every model, `{tag}__{mode}__test.jsonl`
+- `results/`: tables and figures made from `test_preds/`
 - `docs/task_b.md`: Task B notes (features, classifier, DPO settings, results so far)
 
 ## Shared contracts
@@ -133,3 +140,25 @@ modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/d
 ```
 
 Use the tags `dpo_random`, `dpo_visual`, `dpo_taxonomy` for the test preds: `src/eval/summarize.py` looks for them.
+Then copy the test preds into the repo: `modal volume get tadpo-vol /preds/dpo_visual__path__test.jsonl test_preds/`.
+
+## Results (CPU, from `test_preds/`)
+
+```bash
+python src/eval/summarize.py --split test                  # results/master_results_test.csv, paired_bootstrap_test.csv, poster chart
+python -m src.analysis.tree_distance --split test          # results/analysis_B_*_test.csv, B_tree_distance_test.png
+python -m src.analysis.close_relatives --split test --cub /path/to/CUB_200_2011   # results/analysis_A_*_test.csv, figures/
+```
+
+## Bottleneck-paper benchmark (multiple choice, on Modal)
+
+4 questions per test image (order, family, genus, species), 4 options each, from `data/mcq/`. `letter` is the
+paper's own protocol (the model writes a letter); `path` picks, level by level, the option the model finds most likely as the next part of its path, which
+is the fair reading for our models, trained to write the full path.
+
+```bash
+modal run --detach modal_app.py::mcq_evaluate --model-path Qwen/Qwen2.5-VL-3B-Instruct --tag pretrained --scoring letter
+modal run --detach modal_app.py::mcq_evaluate --model-path /vol/ckpt/sft_merged --tag sft --scoring path
+modal volume get tadpo-vol /preds/sft__mcq_path__test.jsonl test_preds/
+python src/eval/mcq_metrics.py                             # results/mcq_results_test.csv, mcq_bootstrap_test.csv
+```
