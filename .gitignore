@@ -10,7 +10,6 @@ preds/
 # Task B outputs live on Drive / the Modal volume, not in git
 /features/
 /scores/
-/results/
 /ckpt/
 *.npy
 *.safetensors
