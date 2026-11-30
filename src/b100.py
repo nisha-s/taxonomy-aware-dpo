@@ -6,6 +6,10 @@
 3. Cross-fit classifier on the seen species' training images (5 folds, 100 classes, C=0.03 as in the full run).
 4. pairs/b100/{random,visual,taxonomy}.jsonl: the same three samplers as src/data_and_pairs.py, but every wrong
    answer is a seen species, so no unseen species name is ever trained on.
+5. data/b100/sft_train_mixed.jsonl: every training row twice, once as the full path (as in sft_train.jsonl) and
+   once as a multiple-choice question in the benchmark's wording (src/eval/mcq_eval.py) at one random level,
+   answered with a letter. Wrong options: the 3 labels at that level the cross-fit classifier finds most similar,
+   from seen species only.
 
 CPU, about a minute. Needs features/ (src/features.py) under TADPO_ROOT.
 
@@ -17,6 +21,7 @@ import numpy as np
 from sklearn.model_selection import StratifiedKFold
 
 from classifier import load_split, make_classifier
+from eval.mcq_eval import LETTERS, LEVELS, question_text
 from common import (
     DATA,
     REPO_ROOT,
@@ -94,6 +99,11 @@ def main():
         scores[np.ix_(held_out, clf.classes_)] = clf.decision_function(X[held_out])
     print(f"cross-fit top-1 on seen training images: {(scores.argmax(1) == y).mean():.1%}")
 
+    path_rows = read_jsonl(OUT_DATA / "sft_train.jsonl")
+    mixed = mixed_sft_rows(path_rows, scores, y, tax, seen)
+    write_jsonl(mixed, OUT_DATA / "sft_train_mixed.jsonl")
+    print(f"data/b100/sft_train_mixed.jsonl: {len(mixed)} rows (path + one multiple-choice question per image)")
+
     OUT_PAIRS.mkdir(parents=True, exist_ok=True)
     prompt = read_jsonl(DATA / "sft_train.jsonl")[0]["prompt"]
     for variant in ["random", "visual", "taxonomy"]:
@@ -111,6 +121,28 @@ def main():
         write_jsonl(rows, OUT_PAIRS / f"{variant}.jsonl")
         dist = np.mean([r["tree_distance"] for r in rows])
         print(f"pairs/b100/{variant}.jsonl: {len(rows)} pairs, mean tree distance of the wrong answer {dist:.2f}")
+
+
+def mixed_sft_rows(path_rows, scores, y, tax, seen):
+    """Full-path row + one multiple-choice row (random level, letter answer) per training image."""
+    rng = np.random.default_rng(SEED)
+    rows = []
+    for k, (r, t) in enumerate(zip(path_rows, y)):
+        rows.append(r)
+        level = LEVELS[rng.integers(4)]
+        truth = tax[int(t)][level]
+        # best classifier score of any seen species under each wrong label at this level
+        best = {}
+        for c in np.argsort(-scores[k]):
+            name = tax[int(c)][level]
+            if int(c) in seen and name != truth and name not in best:
+                best[name] = scores[k][c]
+        options = [truth] + list(best)[:3]
+        rng.shuffle(options)
+        options = [o.lower() for o in options]  # the benchmark file writes every name in lowercase
+        rows.append({**r, "prompt": question_text(level, options),
+                     "answer": LETTERS[options.index(truth.lower())]})
+    return rows
 
 
 if __name__ == "__main__":
