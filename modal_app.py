@@ -264,10 +264,13 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
 def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None,
-        pairs_dir: str | None = None, sft_weight: float = 0.0):
+        pairs_dir: str | None = None, sft_weight: float = 0.0, batch_size: int = 2,
+        gradient_checkpointing: bool = True):
     # no lr argument on purpose: it is fixed in src/dpo.py (DPO_LR), the same for all three runs
     cmd = ["python", "-u", "src/dpo.py", "--variant", variant, "--max_steps", str(max_steps),
-           "--sft_weight", str(sft_weight)]
+           "--sft_weight", str(sft_weight), "--batch_size", str(batch_size)]
+    if not gradient_checkpointing:
+        cmd += ["--no_gradient_checkpointing"]
     for flag, value in [("--name", name), ("--model", model), ("--pairs_dir", pairs_dir)]:
         if value is not None:
             cmd += [flag, value]

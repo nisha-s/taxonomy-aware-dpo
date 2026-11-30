@@ -175,7 +175,7 @@ modal run modal_app.py::prepare_data                       # copies them to the 
 modal run --detach modal_app.py::train --config configs/sft_modal_b100.yaml
 modal run modal_app.py::merge --config configs/sft_modal_b100.yaml --checkpoint final
 modal run --detach modal_app.py::dpo --variant taxonomy --model /vol/ckpt/sft_b100_merged --pairs-dir /vol/pairs/b100 \
-    --sft-weight 1.0 --name dpo_taxonomy_b100
+    --sft-weight 1.0 --batch-size 4 --no-gradient-checkpointing --name dpo_taxonomy_b100
 modal run modal_app.py::select_checkpoint --config configs/eval_modal_b100.yaml --base-model /vol/ckpt/sft_b100_merged \
     --name select_dpo_taxonomy_b100 --checkpoints /vol/ckpt/dpo_taxonomy_b100/checkpoint-100,...
 modal run --detach modal_app.py::mcq_evaluate --model-path <best> --tag dpo_taxonomy_b100 --scoring path
