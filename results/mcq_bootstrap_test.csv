@@ -1,0 +1,5 @@
+model_a,model_b,classes,metric,mean_diff,ci_95_low,ci_95_high,p_value_two_sided
+dpo_visual,sft,all,hca,-0.0518,-0.5178,0.4315,0.8484
+dpo_visual,sft,all,leaf,0.1726,-0.2761,0.6386,0.4836
+sft,pretrained,all,hca,47.3076,45.8923,48.7573,0.0
+sft,pretrained,all,leaf,43.545,42.1125,44.978,0.0
