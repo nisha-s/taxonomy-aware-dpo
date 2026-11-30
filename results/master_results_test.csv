@@ -1,0 +1,9 @@
+model_label,tag,mode,num_images,species_accuracy,full_path_accuracy,path_validity,tree_distance_all,tree_distance_errors_only,parse_failures
+Classifier + Lookup,classifier,species_only,5794,86.11,86.11,100.0,0.4874,3.5081,0
+Pretrained (Species + Lookup),pretrained,species_only,5794,29.55,29.55,45.74,4.9258,6.9917,3144
+Pretrained (Unrestricted),pretrained,path,5794,0.02,0.02,0.02,7.9986,8.0,0
+SFT (Species + Lookup),sft,species_only,5794,54.04,54.04,80.26,2.5299,5.5043,1144
+SFT (Unrestricted),sft,path,5794,83.9,82.71,97.36,0.535,3.3226,0
+SFT + DPO (Random),dpo_random,path,5794,84.12,82.36,96.1,0.5347,3.3674,0
+SFT + DPO (Visual),dpo_visual,path,5794,84.0,82.31,96.08,0.5447,3.4045,0
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,5794,84.04,82.29,95.96,0.5488,3.4378,0

@@ -1,0 +1,51 @@
+label,tag,mode,true,predicted,count
+Classifier + Lookup,classifier,species_only,Long-tailed Jaeger,Northern Fulmar,2
+Classifier + Lookup,classifier,species_only,Laysan Albatross,Western Gull,1
+Classifier + Lookup,classifier,species_only,Laysan Albatross,Arctic Tern,1
+Classifier + Lookup,classifier,species_only,Laysan Albatross,Heermann's Gull,1
+Classifier + Lookup,classifier,species_only,Sooty Albatross,Crested Auklet,1
+Classifier + Lookup,classifier,species_only,Groove-billed Ani,Common Raven,1
+Classifier + Lookup,classifier,species_only,Rusty Blackbird,Black Tern,1
+Classifier + Lookup,classifier,species_only,Brandt's Cormorant,Pigeon Guillemot,1
+Classifier + Lookup,classifier,species_only,Pelagic Cormorant,Boat-tailed Grackle,1
+Classifier + Lookup,classifier,species_only,Brown Creeper,Red-cockaded Woodpecker,1
+SFT (Unrestricted),sft,path,Pomarine Jaeger,Sooty Albatross,2
+SFT (Unrestricted),sft,path,Laysan Albatross,California Gull,1
+SFT (Unrestricted),sft,path,Groove-billed Ani,White-necked Raven,1
+SFT (Unrestricted),sft,path,Parakeet Auklet,Gadwall,1
+SFT (Unrestricted),sft,path,Rhinoceros Auklet,Black-footed Albatross,1
+SFT (Unrestricted),sft,path,Chuck-will's-widow,Winter Wren,1
+SFT (Unrestricted),sft,path,Brandt's Cormorant,Pigeon Guillemot,1
+SFT (Unrestricted),sft,path,Mangrove Cuckoo,Pomarine Jaeger,1
+SFT (Unrestricted),sft,path,Yellow-billed Cuckoo,White-eyed Vireo,1
+SFT (Unrestricted),sft,path,Boat-tailed Grackle,Pelagic Cormorant,1
+SFT + DPO (Random),dpo_random,path,Laysan Albatross,California Gull,1
+SFT + DPO (Random),dpo_random,path,Rhinoceros Auklet,Brandt's Cormorant,1
+SFT + DPO (Random),dpo_random,path,Rhinoceros Auklet,Sooty Albatross,1
+SFT + DPO (Random),dpo_random,path,Chuck-will's-widow,Carolina Wren,1
+SFT + DPO (Random),dpo_random,path,Brandt's Cormorant,Pigeon Guillemot,1
+SFT + DPO (Random),dpo_random,path,Mangrove Cuckoo,Pomarine Jaeger,1
+SFT + DPO (Random),dpo_random,path,Yellow-billed Cuckoo,White-eyed Vireo,1
+SFT + DPO (Random),dpo_random,path,Long-tailed Jaeger,Northern Fulmar,1
+SFT + DPO (Random),dpo_random,path,Pomarine Jaeger,Northern Fulmar,1
+SFT + DPO (Random),dpo_random,path,Green Jay,Green Violetear,1
+SFT + DPO (Visual),dpo_visual,path,Laysan Albatross,Red-legged Kittiwake,1
+SFT + DPO (Visual),dpo_visual,path,Rhinoceros Auklet,Sooty Albatross,1
+SFT + DPO (Visual),dpo_visual,path,Chuck-will's-widow,Carolina Wren,1
+SFT + DPO (Visual),dpo_visual,path,Brandt's Cormorant,Pigeon Guillemot,1
+SFT + DPO (Visual),dpo_visual,path,Mangrove Cuckoo,Pomarine Jaeger,1
+SFT + DPO (Visual),dpo_visual,path,Horned Grebe,Red-breasted Merganser,1
+SFT + DPO (Visual),dpo_visual,path,Long-tailed Jaeger,Northern Fulmar,1
+SFT + DPO (Visual),dpo_visual,path,Pomarine Jaeger,Northern Fulmar,1
+SFT + DPO (Visual),dpo_visual,path,Green Jay,Green Violetear,1
+SFT + DPO (Visual),dpo_visual,path,Horned Puffin,Horned Grebe,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Laysan Albatross,California Gull,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Rhinoceros Auklet,Sooty Albatross,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Chuck-will's-widow,Carolina Wren,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Brandt's Cormorant,Pigeon Guillemot,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Mangrove Cuckoo,Pomarine Jaeger,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Yellow-billed Cuckoo,White-eyed Vireo,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Long-tailed Jaeger,Northern Fulmar,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Pomarine Jaeger,Northern Fulmar,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Green Jay,Green Violetear,1
+SFT + DPO (Taxonomy-Aware),dpo_taxonomy,path,Horned Puffin,Horned Grebe,1
