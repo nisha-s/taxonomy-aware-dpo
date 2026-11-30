@@ -3,4 +3,5 @@ Pretrained (their protocol: letter),pretrained,letter,all,5794,36.49,62.32,76.23
 Pretrained (path),pretrained,path,all,5794,40.32,45.17,81.91,77.98,73.98,95.93,92.77,93.79,45.17
 SFT (path),sft,path,all,5794,87.63,88.71,95.93,95.42,94.29,99.67,97.91,97.43,88.71
 SFT + DPO (Visual) (path),dpo_visual,path,all,5794,87.57,88.89,95.95,95.38,94.22,99.71,97.74,97.48,88.89
+SFT + DPO (Taxonomy-Aware) (path),dpo_taxonomy,path,all,5794,87.4,88.76,95.88,95.28,94.11,99.69,97.64,97.41,88.76
 "Pretrained 7B (their protocol: letter), check vs paper",pretrained_7b,letter,all,5794,43.18,64.84,80.62,70.31,67.62,92.35,87.47,77.8,64.84
