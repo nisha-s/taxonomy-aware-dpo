@@ -148,6 +148,15 @@ def path_batch(llm, SamplingParams, tok, path_prompt, names, batch, images):
              "scores": scores[q["image_id"]]} for q in batch]
 
 
+def write_rows(rows, out):
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out + ".partial", "w") as f:  # rename at the end so a crash never leaves a short file
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+    os.replace(out + ".partial", out)
+    print(f"[mcq] wrote {len(rows)} rows to {out}")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--config", default="configs/eval_modal.yaml")
@@ -157,15 +166,32 @@ def main():
     p.add_argument("--questions", default=QUESTIONS)
     p.add_argument("--max-pixels", type=int, default=None, help="default: processor.max_pixels in the sft config")
     p.add_argument("--limit", type=int, default=None, help="first N images only")
+    p.add_argument("--images-per-call", type=int, default=64, help="images sent to vLLM together")
+    p.add_argument("--shard", default=None, help="i/N: score every N-th image starting at i (run N of these at once)")
+    p.add_argument("--merge-shards", type=int, default=None, help="N: combine the N shard files into one (no GPU)")
     args = p.parse_args()
-
-    from vllm import LLM, SamplingParams  # only in the eval image
 
     config = load_config(args.config)
     paths, infer_cfg = config["paths"], config["infer"]
+    questions = load_questions(args.questions, paths["images_csv"], args.limit)
+    out = preds_path(paths["preds_dir"], args.tag, f"mcq_{args.scoring}", "test", args.limit)
+    shard_file = lambda i, n: out.replace(".jsonl", f".shard{i}of{n}.jsonl")  # noqa: E731
+    if args.merge_shards:
+        n = args.merge_shards
+        by_id = {r["image_id"]: r for i in range(n) for r in map(json.loads, open(shard_file(i, n)))}
+        assert len(by_id) == len(questions), f"shards have {len(by_id)} images, expected {len(questions)}"
+        write_rows([by_id[q["image_id"]] for q in questions], out)
+        for i in range(n):
+            os.remove(shard_file(i, n))
+        return
+    if args.shard:
+        i, n = map(int, args.shard.split("/"))
+        questions, out = questions[i::n], shard_file(i, n)
+
+    from vllm import LLM, SamplingParams  # only in the eval image
+
     sft_config = load_config(config["sft_config"])
     max_pixels = args.max_pixels or sft_config["processor"]["max_pixels"]
-    questions = load_questions(args.questions, paths["images_csv"], args.limit)
     image_paths = load_image_paths(paths["images_csv"])
     names = canonical_names(paths["taxonomy"])
     print(f"[mcq] {args.tag}: {len(questions)} images x 4 levels, scoring {args.scoring}, max_pixels {max_pixels}")
@@ -179,7 +205,7 @@ def main():
     tok = processor.tokenizer
     path_prompt = processor.apply_chat_template(build_messages(PATH_PROMPT), tokenize=False, add_generation_prompt=True)
     rows = []
-    for batch in batches(questions, max(1, infer_cfg["batch_size"] // 4)):
+    for batch in batches(questions, args.images_per_call):
         images = {q["image_id"]: load_image(paths["cub_root"], image_paths[q["image_id"]]) for q in batch}
         if args.scoring == "letter":
             rows += letter_batch(llm, SamplingParams, processor, batch, images)
@@ -187,13 +213,7 @@ def main():
             rows += path_batch(llm, SamplingParams, tok, path_prompt, names, batch, images)
         print(f"[mcq] {len(rows)}/{len(questions)}")
 
-    out = preds_path(paths["preds_dir"], args.tag, f"mcq_{args.scoring}", "test", args.limit)
-    os.makedirs(paths["preds_dir"], exist_ok=True)
-    with open(out + ".partial", "w") as f:  # rename at the end so a crash never leaves a short file
-        for r in rows:
-            f.write(json.dumps(r) + "\n")
-    os.replace(out + ".partial", out)
-    print(f"[mcq] wrote {len(rows)} rows to {out}")
+    write_rows(rows, out)
     print("[mcq] first:", json.dumps(rows[0]))
 
 

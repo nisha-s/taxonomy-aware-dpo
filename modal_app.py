@@ -215,11 +215,24 @@ def evaluate(model_path: str | None = None, tag: str | None = None, split: str |
 
 # the Bottleneck paper's CUB multiple-choice benchmark on one merged model (src/eval/mcq_eval.py)
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
-def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None = None, limit: int | None = None):
+def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None = None, limit: int | None = None,
+                 shard: str | None = None):
     cmd = ["python", "src/eval/mcq_eval.py", "--config", "configs/eval_modal.yaml",
            "--model-path", model_path, "--tag", tag, "--scoring", scoring]
-    if max_pixels is not None:
-        cmd += ["--max-pixels", str(max_pixels)]
+    for flag, value in [("--max-pixels", max_pixels), ("--limit", limit), ("--shard", shard)]:
+        if value is not None:
+            cmd += [flag, str(value)]
+    run_and_commit(cmd)
+
+
+# the same, split over `shards` GPUs at once (same total GPU time, ~shards x faster), then merged into one file
+@app.function(image=eval_image, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
+def mcq_parallel(model_path: str, tag: str, scoring: str, shards: int = 4, max_pixels: int | None = None,
+                 limit: int | None = None):
+    list(mcq_evaluate.starmap([(model_path, tag, scoring, max_pixels, limit, f"{i}/{shards}") for i in range(shards)]))
+    volume.reload()  # see the shard files the GPU containers committed
+    cmd = ["python", "src/eval/mcq_eval.py", "--config", "configs/eval_modal.yaml", "--model-path", model_path,
+           "--tag", tag, "--scoring", scoring, "--merge-shards", str(shards)]
     if limit is not None:
         cmd += ["--limit", str(limit)]
     run_and_commit(cmd)
