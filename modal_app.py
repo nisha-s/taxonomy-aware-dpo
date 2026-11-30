@@ -181,7 +181,9 @@ def train(limit: int | None = None):
 
 
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=60 * 60)
-def merge(checkpoint: str | None = None, sft_output_dir: str | None = None, output_dir: str | None = None):
+def merge(checkpoint: str | None = None, sft_output_dir: str | None = None, output_dir: str | None = None,
+          base_model: str | None = None):
+    # DPO adapters: --base-model /vol/ckpt/sft_merged (they were trained on top of the SFT model)
     cmd = ["python", "src/merge.py", "--config", "configs/sft_modal.yaml"]
     if checkpoint is not None:
         cmd += ["--checkpoint", checkpoint]
@@ -189,6 +191,8 @@ def merge(checkpoint: str | None = None, sft_output_dir: str | None = None, outp
         cmd += ["--sft-output-dir", sft_output_dir]
     if output_dir is not None:
         cmd += ["--output-dir", output_dir]
+    if base_model is not None:
+        cmd += ["--base-model", base_model]
     run_and_commit(cmd)
 
 
