@@ -18,6 +18,7 @@ from common import load_config  # noqa: E402
 from eval.metrics import paired_bootstrap_ci, preds_path, score_preds  # noqa: E402
 
 DEFAULT_MODELS = [
+    ("classifier", "species_only", "Classifier + Lookup"),  # B's baseline (src/classifier/crossfit.py)
     ("pretrained", "species_only", "Pretrained (Species + Lookup)"),
     ("pretrained", "path", "Pretrained (Unrestricted)"),
     ("sft", "species_only", "SFT (Species + Lookup)"),
@@ -117,20 +118,22 @@ def main():
     x = np.arange(len(labels))
 
     ax1.bar(x, accs, color="#2b6cb0")
+    ax1.set_ylim(0, max(accs) * 1.12)
     ax1.set_ylabel("Species Accuracy (%)")
     ax1.set_title("Species Accuracy (Higher is Better)")
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=30, ha="right", fontsize=9)
     for idx, val in enumerate(accs):
-        ax1.text(idx, val + 0.8, f"{val:.1f}%", ha="center", fontsize=8)
+        ax1.text(idx, val + max(accs) * 0.015, f"{val:.1f}%", ha="center", fontsize=8)
 
     ax2.bar(x, dists, color="#c53030")
+    ax2.set_ylim(0, max(dists) * 1.12)
     ax2.set_ylabel("Mean Tree Distance (0–8)")
     ax2.set_title("Taxonomic Error Severity (Lower is Better)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, rotation=30, ha="right", fontsize=9)
     for idx, val in enumerate(dists):
-        ax2.text(idx, val + 0.12, f"{val:.2f}", ha="center", fontsize=8)
+        ax2.text(idx, val + max(dists) * 0.015, f"{val:.2f}", ha="center", fontsize=8)
 
     fig.tight_layout()
     fig_path = os.path.join(args.out_dir, f"poster_main_comparison_{args.split}.png")

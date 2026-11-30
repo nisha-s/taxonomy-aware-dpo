@@ -4,9 +4,10 @@
 2. 5-fold cross-fit on train: each fold's model scores the fifth of train it did NOT see.
    -> scores/train_crossfit_logits.npy  float32 (5394, 200); row i = image splits["train"][i], column c = class_id c+1
    -> scores/train_crossfit_ids.json    the image ids in row order (A's notebook checks this)
-3. Classifier + lookup baseline: fit on all of train, predict the species of each val/test image, and look up
-   its order/family/genus in taxonomy.json.
-   -> preds/classifier__lookup__{val,test}.jsonl  in D's format {image_id, raw_output, pred, valid}
+3. Classifier + lookup baseline: fit on all of train, predict the species of each val/test image.
+   -> preds/classifier__species_only__{val,test}.jsonl  in D's preds format {image_id, raw_output}, with
+      raw_output = the species name. That is the species_only format, so src/eval/metrics.py scores it the
+      same way as the species-only prompt baselines (species looked up in taxonomy.json for the full path).
 
 CPU only, a few minutes.
 
@@ -27,7 +28,6 @@ from src.common import (
     load_images,
     load_splits,
     load_taxonomy,
-    path_dict,
     read_json,
     write_json,
     write_jsonl,
@@ -85,9 +85,9 @@ def main():
         rows = []
         for image_id, c in zip(splits[split], clf.predict(X), strict=True):
             e = tax[c]
-            rows.append({"image_id": image_id, "raw_output": e["species"], "pred": path_dict(e), "valid": True})
-        write_jsonl(rows, PREDS / f"classifier__lookup__{split}.jsonl")
-        print(f"wrote preds/classifier__lookup__{split}.jsonl ({len(rows)} rows)")
+            rows.append({"image_id": image_id, "raw_output": e["species"]})
+        write_jsonl(rows, PREDS / f"classifier__species_only__{split}.jsonl")
+        print(f"wrote preds/classifier__species_only__{split}.jsonl ({len(rows)} rows)")
 
 
 if __name__ == "__main__":
