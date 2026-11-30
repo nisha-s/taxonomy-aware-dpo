@@ -173,8 +173,8 @@ def run_and_commit(cmd):
 
 # sft.py resumes from the newest complete checkpoint, so just rerun after a crash/timeout
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=12 * 60 * 60)
-def train(limit: int | None = None):
-    cmd = ["python", "src/sft.py", "--config", "configs/sft_modal.yaml"]
+def train(limit: int | None = None, config: str = "configs/sft_modal.yaml"):
+    cmd = ["python", "src/sft.py", "--config", config]
     if limit is not None:
         cmd += ["--limit", str(limit)]
     run_and_commit(cmd)
@@ -182,9 +182,9 @@ def train(limit: int | None = None):
 
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=60 * 60)
 def merge(checkpoint: str | None = None, sft_output_dir: str | None = None, output_dir: str | None = None,
-          base_model: str | None = None):
+          base_model: str | None = None, config: str = "configs/sft_modal.yaml"):
     # DPO adapters: --base-model /vol/ckpt/sft_merged (they were trained on top of the SFT model)
-    cmd = ["python", "src/merge.py", "--config", "configs/sft_modal.yaml"]
+    cmd = ["python", "src/merge.py", "--config", config]
     if checkpoint is not None:
         cmd += ["--checkpoint", checkpoint]
     if sft_output_dir is not None:
@@ -215,11 +215,24 @@ def evaluate(model_path: str | None = None, tag: str | None = None, split: str |
 
 # the Bottleneck paper's CUB multiple-choice benchmark on one merged model (src/eval/mcq_eval.py)
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
-def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None = None, limit: int | None = None):
+def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None = None, limit: int | None = None,
+                 shard: str | None = None):
     cmd = ["python", "src/eval/mcq_eval.py", "--config", "configs/eval_modal.yaml",
            "--model-path", model_path, "--tag", tag, "--scoring", scoring]
-    if max_pixels is not None:
-        cmd += ["--max-pixels", str(max_pixels)]
+    for flag, value in [("--max-pixels", max_pixels), ("--limit", limit), ("--shard", shard)]:
+        if value is not None:
+            cmd += [flag, str(value)]
+    run_and_commit(cmd)
+
+
+# the same, split over `shards` GPUs at once (same total GPU time, ~shards x faster), then merged into one file
+@app.function(image=eval_image, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
+def mcq_parallel(model_path: str, tag: str, scoring: str, shards: int = 4, max_pixels: int | None = None,
+                 limit: int | None = None):
+    list(mcq_evaluate.starmap([(model_path, tag, scoring, max_pixels, limit, f"{i}/{shards}") for i in range(shards)]))
+    volume.reload()  # see the shard files the GPU containers committed
+    cmd = ["python", "src/eval/mcq_eval.py", "--config", "configs/eval_modal.yaml", "--model-path", model_path,
+           "--tag", tag, "--scoring", scoring, "--merge-shards", str(shards)]
     if limit is not None:
         cmd += ["--limit", str(limit)]
     run_and_commit(cmd)
@@ -228,9 +241,10 @@ def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None
 # merges every checkpoint (~7.5 GB each on the volume) and runs val inference for each
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=8 * 60 * 60)
 def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None,
-                      base_model: str | None = None, name: str | None = None):
+                      base_model: str | None = None, name: str | None = None,
+                      config: str = "configs/eval_modal.yaml"):
     # checkpoints: comma-separated dirs; default is every checkpoint-* + final in the sft output_dir
-    cmd = ["python", "src/eval/select_checkpoint.py", "--config", "configs/eval_modal.yaml"]
+    cmd = ["python", "src/eval/select_checkpoint.py", "--config", config]
     if checkpoints is not None:
         cmd += ["--checkpoints"] + [c.strip() for c in checkpoints.split(",")]
     if backend is not None:
@@ -249,13 +263,14 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
 # last checkpoint. Different runs write different ckpt/ dirs, so runs can go at the same time.
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
-def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
+def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None,
+        pairs_dir: str | None = None, sft_weight: float = 0.0):
     # no lr argument on purpose: it is fixed in src/dpo.py (DPO_LR), the same for all three runs
-    cmd = ["python", "-u", "src/dpo.py", "--variant", variant, "--max_steps", str(max_steps)]
-    if name is not None:
-        cmd += ["--name", name]
-    if model is not None:
-        cmd += ["--model", model]
+    cmd = ["python", "-u", "src/dpo.py", "--variant", variant, "--max_steps", str(max_steps),
+           "--sft_weight", str(sft_weight)]
+    for flag, value in [("--name", name), ("--model", model), ("--pairs_dir", pairs_dir)]:
+        if value is not None:
+            cmd += [flag, value]
     print("[modal] running:", " ".join(cmd))
     proc = subprocess.Popen(cmd, cwd=REMOTE_REPO)
     while proc.poll() is None:

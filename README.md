@@ -24,6 +24,7 @@ src/
 tests/              unit tests (python -m unittest discover -s tests -v)
 test_preds/         final test predictions of every model, {tag}__{mode}__test.jsonl
 results/            tables and figures made from test_preds/
+smoke_tests/        side experiments and what came out of them (see smoke_tests/README.md)
 modal_app.py        Modal functions: prepare_data, train, merge, select_checkpoint, evaluate, dpo, mcq_evaluate
 ```
 
@@ -157,6 +158,26 @@ likely as the next part of its path: the fair reading for our models, which were
 ```bash
 modal run --detach modal_app.py::mcq_evaluate --model-path Qwen/Qwen2.5-VL-3B-Instruct --tag pretrained --scoring letter
 modal run --detach modal_app.py::mcq_evaluate --model-path /vol/ckpt/sft_merged --tag sft --scoring path
+modal run modal_app.py::mcq_parallel --model-path /vol/ckpt/sft_merged --tag sft --scoring path --shards 4   # 4 GPUs at once
 modal volume get tadpo-vol /preds/sft__mcq_path__test.jsonl test_preds/
 python src/eval/mcq_metrics.py                             # results/mcq_results_test.csv, mcq_bootstrap_test.csv
+```
+
+## Seen/unseen species (b100, like HiR²)
+
+SFT and DPO on 100 of the 200 species (`src/b100.py`: random 100 with seed 42, `data/b100/`, `pairs/b100/`; every
+wrong answer in the pairs is a seen species), tested on all 200 with the benchmark above, split into seen and unseen.
+DPO here adds an SFT loss on the chosen answer (`--sft-weight 1.0`); `dpo_taxonomy_b100_plain` is plain DPO.
+
+```bash
+TADPO_ROOT="tadpo 2" python src/b100.py                    # data/b100/, pairs/b100/ (needs features/)
+modal run modal_app.py::prepare_data                       # copies them to the volume
+modal run --detach modal_app.py::train --config configs/sft_modal_b100.yaml
+modal run modal_app.py::merge --config configs/sft_modal_b100.yaml --checkpoint final
+modal run --detach modal_app.py::dpo --variant taxonomy --model /vol/ckpt/sft_b100_merged --pairs-dir /vol/pairs/b100 \
+    --sft-weight 1.0 --name dpo_taxonomy_b100
+modal run modal_app.py::select_checkpoint --config configs/eval_modal_b100.yaml --base-model /vol/ckpt/sft_b100_merged \
+    --name select_dpo_taxonomy_b100 --checkpoints /vol/ckpt/dpo_taxonomy_b100/checkpoint-100,...
+modal run --detach modal_app.py::mcq_evaluate --model-path <best> --tag dpo_taxonomy_b100 --scoring path
+python src/eval/mcq_metrics.py --classes data/b100/classes.json --suffix _b100
 ```
