@@ -9,16 +9,13 @@
   same command again resumes from the last checkpoint.
 - Writes every logged step (loss, reward accuracy, ...) to <out>/log.jsonl so teammates can watch progress.
 
-Real runs, with the LR picked in the LR check (on Modal: modal run modal_app.py::dpo, see README):
-    python -m src.train.dpo --variant visual --lr 5e-6
+The learning rate is fixed at DPO_LR (below), picked by the LR check, so all three runs use the same one.
 
-LR check (DPO-random only, about 150 steps per LR):
-    python -m src.train.dpo --variant random --lr 5e-6 --max_steps 150 --name lrcheck_random_lr5e-6
-    python -m src.train.dpo --variant random --lr 5e-5 --max_steps 150 --name lrcheck_random_lr5e-5
+Real runs (on Modal: modal run modal_app.py::dpo, see README):
+    python -m src.train.dpo --variant visual
 
-Smoke test on the base model (before the SFT model exists):
-    python -m src.train.dpo --variant random --lr 5e-6 --max_steps 5 --model Qwen/Qwen2.5-VL-3B-Instruct \
-        --name smoke_test
+Smoke test:
+    python -m src.train.dpo --variant random --max_steps 5 --name smoke_test
 """
 import argparse
 import hashlib
@@ -46,6 +43,9 @@ from src.common import (
 )
 
 EFFECTIVE_BATCH = 16
+# Picked by the LR check (Nov 29): 150 steps of DPO-random from the SFT model, val species accuracy
+# SFT 82.67%, lr 5e-6 83.50%, lr 5e-5 61.17% (5e-5 broke the answers: valid paths 96.5% -> 30%).
+DPO_LR = 5e-6
 
 
 def check_inputs(args, pairs_file):
@@ -69,7 +69,7 @@ def check_inputs(args, pairs_file):
 
 def check_same_settings(args, out):
     """A resumed run must use exactly the settings it started with (e.g. not a different LR by mistake)."""
-    settings = {k: v for k, v in vars(args).items() if k != "name"}
+    settings = {k: v for k, v in vars(args).items() if k != "name"} | {"lr": DPO_LR}
     saved = out / "run_args.json"
     if saved.exists():
         assert read_json(saved) == settings, f"{out} was started with {read_json(saved)}, now {settings}"
@@ -108,7 +108,6 @@ class LogToFile(TrainerCallback):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--variant", required=True, choices=["random", "visual", "taxonomy"])
-    p.add_argument("--lr", type=float, required=True)
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--max_steps", type=int, default=-1, help="-1 = one full epoch")
     p.add_argument("--batch_size", type=int, default=2, help="per-device; grad accumulation makes it up to 16")
@@ -142,7 +141,7 @@ def main():
     config = DPOConfig(
         output_dir=str(out),
         seed=args.seed,
-        learning_rate=args.lr,
+        learning_rate=DPO_LR,
         num_train_epochs=1,
         max_steps=args.max_steps,
         per_device_train_batch_size=args.batch_size,

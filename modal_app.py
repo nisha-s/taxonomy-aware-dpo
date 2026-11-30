@@ -10,9 +10,8 @@
   modal run modal_app.py::evaluate --split val --limit 20
   modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/checkpoint-300 --tag sft --split test
 
-  modal run modal_app.py::dpo --variant random --lr 5e-6 --max-steps 5 --model Qwen/Qwen2.5-VL-3B-Instruct --name smoke_test
-  modal run --detach modal_app.py::dpo --variant random --lr 5e-6 --max-steps 150 --name lrcheck_random_lr5e-6
-  modal run --detach modal_app.py::dpo --variant visual --lr <picked lr>
+  modal run modal_app.py::dpo --variant random --max-steps 5 --name smoke_test
+  modal run --detach modal_app.py::dpo --variant visual      # lr is fixed in src/train/dpo.py (DPO_LR)
 """
 
 import json
@@ -233,8 +232,9 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
 # last checkpoint. Different runs write different ckpt/ dirs, so runs can go at the same time.
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
-def dpo(variant: str, lr: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
-    cmd = ["python", "-u", "-m", "src.train.dpo", "--variant", variant, "--lr", lr, "--max_steps", str(max_steps)]
+def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
+    # no lr argument on purpose: it is fixed in src/train/dpo.py (DPO_LR), the same for all three runs
+    cmd = ["python", "-u", "-m", "src.train.dpo", "--variant", variant, "--max_steps", str(max_steps)]
     if name is not None:
         cmd += ["--name", name]
     if model is not None:

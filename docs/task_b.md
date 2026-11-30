@@ -13,8 +13,9 @@ C: SFT ────────────────────────�
 - A froze the real pair files on Nov 29 from B's scores (`pairs/MANIFEST.json` lists the score file's hash, and
   it matches). They are in the repo's `pairs/`; `prepare_data` copies them to the volume.
 - SFT is done: C's merged final checkpoint (best of 4 on val) is on the volume at `/vol/ckpt/sft_merged`.
-- LR check started Nov 29 (`lrcheck_random_lr5e-6`, `lrcheck_random_lr5e-5`). Its checkpoint-150s are scored on
-  val with `select_checkpoint --base-model /vol/ckpt/sft_merged` (README, "How to run DPO on Modal").
+- LR check done Nov 29 (150 steps of DPO-random each, val species accuracy): SFT 82.67%, **lr 5e-6 83.50%**,
+  lr 5e-5 61.17%. At 5e-5 the model invents genus and species names (valid paths 96.5% -> 30%, full path 26%).
+  5e-6 is fixed in `src/train/dpo.py` (`DPO_LR`) for all three runs.
 
 ## Deliverables, in order
 
@@ -49,7 +50,7 @@ C: SFT ────────────────────────�
 |---|---|---|---|
 | 2. Features | `python -m src.features.extract` | Mac (MPS) or T4 | `features/{split}.npy`, `features/{split}_ids.json` |
 | 3–4. Classifier | `python -m src.classifier.crossfit` | CPU | `scores/train_crossfit_logits.npy`, `scores/train_crossfit_ids.json`, `preds/classifier__lookup__{val,test}.jsonl` |
-| 5–7. DPO (LR check, DPO-visual) | `modal run modal_app.py::dpo --variant ... --lr ...` (see below) | Modal A100 | `ckpt/<name>/checkpoint-*`, `log.jsonl` |
+| 5–7. DPO (LR check, DPO-visual) | `modal run modal_app.py::dpo --variant ...` (LR fixed in `dpo.py`, see README) | Modal A100 | `ckpt/<name>/checkpoint-*`, `log.jsonl` |
 | 8. Analysis | `python -m src.analysis.tree_distance [--mode unrestricted]` | CPU | `results/analysis_B_*.csv`, `results/figures/B_tree_distance.{png,pdf}` |
 
 `data/` is read from the repo. Locally, point the scripts at your copy of the Drive folder and CUB first:
