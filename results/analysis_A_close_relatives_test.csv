@@ -1,0 +1,7 @@
+model,mode,n,species_acc,n_correct,n_same_genus,n_same_family,n_same_order,n_other_order,n_unreadable,close_relative_share_of_errors
+classifier,species_only,5794,0.8611,4989,377,279,119,30,0,0.8149
+pretrained,path,5794,0.0002,1,0,0,0,0,5793,0.0
+sft,path,5794,0.839,4861,534,240,100,19,40,0.8296
+dpo_random,path,5794,0.8412,4874,530,224,93,13,60,0.8196
+dpo_visual,path,5794,0.84,4867,525,232,91,12,67,0.8166
+dpo_taxonomy,path,5794,0.8404,4869,519,229,95,12,70,0.8086

@@ -1,0 +1,51 @@
+model,mode,true,predicted,genus,count
+classifier,species_only,American Crow,Fish Crow,Corvus,14
+classifier,species_only,Western Wood-Pewee,Olive-sided Flycatcher,Contopus,12
+classifier,species_only,Northern Waterthrush,Louisiana Waterthrush,Parkesia,11
+classifier,species_only,Pelagic Cormorant,Brandt's Cormorant,Phalacrocorax,10
+classifier,species_only,Common Raven,Fish Crow,Corvus,10
+classifier,species_only,California Gull,Western Gull,Larus,9
+classifier,species_only,Forster's Tern,Common Tern,Sterna,9
+classifier,species_only,Fish Crow,American Crow,Corvus,8
+classifier,species_only,Common Tern,Arctic Tern,Sterna,8
+classifier,species_only,Eared Grebe,Horned Grebe,Podiceps,7
+sft,path,Ringed Kingfisher,Belted Kingfisher,Megaceryle,19
+sft,path,Warbling Vireo,Philadelphia Vireo,Vireo,18
+sft,path,Western Wood-Pewee,Olive-sided Flycatcher,Contopus,15
+sft,path,Chuck-will's-widow,Whip-poor-will,Antrostomus,14
+sft,path,California Gull,Western Gull,Larus,13
+sft,path,Slaty-backed Gull,Western Gull,Larus,13
+sft,path,Rusty Blackbird,Brewer Blackbird,Euphagus,12
+sft,path,Brandt's Cormorant,Pelagic Cormorant,Phalacrocorax,12
+sft,path,American Crow,Common Raven,Corvus,12
+sft,path,Acadian Flycatcher,Least Flycatcher,Empidonax,12
+dpo_random,path,Pelagic Cormorant,Brandt's Cormorant,Phalacrocorax,19
+dpo_random,path,Warbling Vireo,Philadelphia Vireo,Vireo,15
+dpo_random,path,Rusty Blackbird,Brewer Blackbird,Euphagus,13
+dpo_random,path,California Gull,Western Gull,Larus,13
+dpo_random,path,Ringed Kingfisher,Belted Kingfisher,Megaceryle,13
+dpo_random,path,Western Wood-Pewee,Olive-sided Flycatcher,Contopus,13
+dpo_random,path,Louisiana Waterthrush,Northern Waterthrush,Parkesia,13
+dpo_random,path,Fish Crow,American Crow,Corvus,12
+dpo_random,path,Acadian Flycatcher,Least Flycatcher,Empidonax,12
+dpo_random,path,Slaty-backed Gull,Western Gull,Larus,12
+dpo_visual,path,Pelagic Cormorant,Brandt's Cormorant,Phalacrocorax,18
+dpo_visual,path,Warbling Vireo,Philadelphia Vireo,Vireo,14
+dpo_visual,path,Chuck-will's-widow,Whip-poor-will,Antrostomus,13
+dpo_visual,path,California Gull,Western Gull,Larus,13
+dpo_visual,path,Western Wood-Pewee,Olive-sided Flycatcher,Contopus,13
+dpo_visual,path,Louisiana Waterthrush,Northern Waterthrush,Parkesia,13
+dpo_visual,path,Rusty Blackbird,Brewer Blackbird,Euphagus,12
+dpo_visual,path,Fish Crow,American Crow,Corvus,12
+dpo_visual,path,Acadian Flycatcher,Least Flycatcher,Empidonax,12
+dpo_visual,path,Slaty-backed Gull,Western Gull,Larus,12
+dpo_taxonomy,path,Pelagic Cormorant,Brandt's Cormorant,Phalacrocorax,18
+dpo_taxonomy,path,California Gull,Western Gull,Larus,13
+dpo_taxonomy,path,Western Wood-Pewee,Olive-sided Flycatcher,Contopus,13
+dpo_taxonomy,path,Warbling Vireo,Philadelphia Vireo,Vireo,13
+dpo_taxonomy,path,Louisiana Waterthrush,Northern Waterthrush,Parkesia,13
+dpo_taxonomy,path,Chuck-will's-widow,Whip-poor-will,Antrostomus,12
+dpo_taxonomy,path,Fish Crow,American Crow,Corvus,12
+dpo_taxonomy,path,Acadian Flycatcher,Least Flycatcher,Empidonax,12
+dpo_taxonomy,path,Slaty-backed Gull,Western Gull,Larus,12
+dpo_taxonomy,path,Long-tailed Jaeger,Pomarine Jaeger,Stercorarius,12

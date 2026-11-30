@@ -24,7 +24,7 @@ Setup and continue from any section.
 | 5. Sampler tests | — | nothing (asserts only) |
 | 6. Pair files | 2–4 + B's `scores/train_crossfit_logits.npy` | `pairs/{random,visual,taxonomy}.jsonl`, `pairs/stats.csv` |
 | 7. Freeze pairs | 6, after team review | `pairs/MANIFEST.json` |
-| 8. Close-relative analysis | `preds/*__test.jsonl` from everyone | `results/analysis_A_*.csv`, `results/figures/A_examples.*` |
+| 8. Close-relative analysis | moved to `src/analysis/close_relatives.py` | `results/analysis_A_*_test.csv`, `results/figures/A_examples_test.*` |
 
 **Conventions every other part relies on**
 - `image_id` = CUB's integer id from `images.txt`.
@@ -318,7 +318,7 @@ LEVEL_NAMES = ["root", "order", "family", "genus"]   # index = depth of the shar
 class Tree:
     def __init__(self, tax):
         self.n = len(tax)
-        ids = lambda lvl: pd.factorize([e[lvl] for e in tax])[0]
+        ids = lambda lvl: pd.factorize(pd.Series([e[lvl] for e in tax]))[0]   # pandas 3 needs a Series, not a list
         o, f, g = ids("order"), ids("family"), ids("genus")
         # depth of the deepest shared ancestor (valid because the taxonomy is a proper tree)
         self.depth = ((o[:, None] == o) * 1 + (f[:, None] == f) * 1 + (g[:, None] == g) * 1).astype(np.int8)
@@ -434,6 +434,11 @@ if USE_MOCK_SCORES:
 else:
     assert score_path.exists(), f"{score_path} not found yet; ask B, or set USE_MOCK_SCORES = True to test"
     scores, out_dir = np.load(score_path).astype(np.float32), PAIRS
+# once frozen, never overwrite pairs/: rebuild into pairs_rebuilt/ and check the files come out identical
+frozen = (out_dir / "MANIFEST.json").exists()
+if frozen:
+    out_dir = ROOT / "pairs_rebuilt"
+    print("pairs/ is FROZEN: rebuilding into pairs_rebuilt/ to check they come out identical")
 out_dir.mkdir(exist_ok=True)
 
 # --- sanity checks on the score file ---
@@ -447,9 +452,6 @@ print(f"cross-fit classifier top-1 on train: {top1:.1%}")
 assert top1 > 0.05, "near-chance accuracy: rows or columns are probably misaligned (column c must be class_id c+1)"
 if top1 > 0.97:
     print("WARNING: suspiciously high. Were these scores really cross-fit (each image scored by a fold that excluded it)?")
-
-frozen = (out_dir / "MANIFEST.json").exists()
-assert not frozen, "pairs are FROZEN (MANIFEST.json exists). Delete it only with team agreement."
 
 def build_pairs(variant):
     rows = []
@@ -497,6 +499,11 @@ for r in pairs["taxonomy"]:                      # re-check the taxonomy rule in
 
 for v, rows in pairs.items():
     write_jsonl(rows, out_dir / f"{v}.jsonl")
+if frozen:
+    m = json.loads((PAIRS / "MANIFEST.json").read_text())
+    for v in VARIANTS:
+        assert sha256(out_dir / f"{v}.jsonl") == m["sha256"][f"pairs/{v}.jsonl"], f"rebuilt {v}.jsonl differs from the frozen one"
+    print("rebuilt pairs are identical to the frozen pairs/")
 
 # --- stats for the team review and the poster ---
 vis_negs = {(r["image_id"], r["neg_class"]) for r in pairs["visual"]}
@@ -540,8 +547,9 @@ def verify_pairs(pairs_dir=PAIRS):
     print("pairs verified against MANIFEST.json (frozen", m["frozen_at"] + ")")
 
 FREEZE_NOW = True   # set True once the team has reviewed section 6b
-if FREEZE_NOW:
-    assert not (PAIRS / "MANIFEST.json").exists(), "already frozen"
+if (PAIRS / "MANIFEST.json").exists():
+    verify_pairs()
+elif FREEZE_NOW:
     files = [f"pairs/{v}.jsonl" for v in VARIANTS] + ["pairs/stats.csv", "scores/train_crossfit_logits.npy",
              "data/taxonomy.json", "data/splits.json", "data/sft_train.jsonl"]
     manifest = {"frozen_at": datetime.datetime.now().isoformat(timespec="seconds"), "seed": SEED,
@@ -550,125 +558,15 @@ if FREEZE_NOW:
                 "sha256": {f: sha256(ROOT / f) for f in files}}
     write_json(manifest, PAIRS / "MANIFEST.json")
     print(json.dumps(manifest, indent=2))
-elif (PAIRS / "MANIFEST.json").exists():
-    verify_pairs()
 else:
     print("not frozen yet")
 
 """## 8. Analysis: confusions between close relatives + example images
-Reads every `preds/{model}__{mode}__test.jsonl` (written by each run owner with D's evaluation code):
-`{image_id, raw_output, pred: {order, family, genus, species} or null, valid}`.
+Moved to `src/analysis/close_relatives.py` so it reads the repo's `test_preds/` and scores every answer with D's
+code (`src/eval/metrics.py`), the same way as the results table. From the repo root:
 
-For every model it reports how its species errors split by how close the wrong species is
-(same genus / same family / same order / other order / unreadable), and the most common confusions
-within a genus. It then compares two models image by image (default: DPO-taxonomy vs DPO-visual) and builds an
-example-image figure for the poster.
+    python -m src.analysis.close_relatives --split test --cub /path/to/CUB_200_2011
 
-Only run this on predictions from checkpoints that were picked on validation.
+It writes `results/analysis_A_close_relatives_test.csv`, `analysis_A_top_genus_confusions_test.csv`,
+`analysis_A_head_to_head_test.csv` and `results/figures/A_examples_test.{png,pdf}`.
 """
-
-# 8. Close-relative analysis
-import matplotlib.pyplot as plt
-from PIL import Image
-
-COMPARE_A, COMPARE_B, MODE = "dpo_taxonomy_s42", "dpo_visual_s42", "unrestricted"   # edit to match D's file names
-N_EXAMPLES = 8
-
-tax = json.loads((DATA / "taxonomy.json").read_text())
-splits = json.loads((DATA / "splits.json").read_text())
-images = pd.read_csv(DATA / "images.csv").set_index("image_id")
-TAX = {e["class_id"]: e for e in tax}
-tree = Tree(tax)
-name2cls = {norm(n): e["class_id"] for e in tax for n in [e["species"], *e["aliases"]]}
-test_ids = splits["test"]
-BUCKETS = ["correct", "same_genus", "same_family", "same_order", "other_order", "unreadable"]
-
-def load_preds(path):
-    rows = read_jsonl(path)
-    ids = [r["image_id"] for r in rows]
-    assert len(ids) == len(set(ids)) == len(test_ids) and set(ids) == set(test_ids), \
-        f"{path.name}: expected {len(test_ids)} unique test images, got {len(ids)} rows / {len(set(ids))} unique"
-    out = {}
-    for r in rows:
-        sp = (r.get("pred") or {}).get("species")
-        out[int(r["image_id"])] = name2cls.get(norm(sp)) if sp else None
-    return out
-
-def bucket(t, p):
-    if p is None:
-        return "unreadable"
-    if p == t:
-        return "correct"
-    return {3: "same_genus", 2: "same_family", 1: "same_order", 0: "other_order"}[int(tree.depth[t - 1, p - 1])]
-
-files = sorted(PREDS.glob("*__test.jsonl"))
-if not files:
-    print("No test predictions in preds/ yet — rerun this section after G2.")
-else:
-    true_cls = {i: int(images.at[i, "class_id"]) for i in test_ids}
-    P, summary, confusions = {}, [], []
-    for f in files:
-        model, mode, _ = f.name[: -len(".jsonl")].split("__")
-        P[(model, mode)] = preds = load_preds(f)
-        b = collections.Counter(bucket(true_cls[i], preds[i]) for i in test_ids)
-        n_err = len(test_ids) - b["correct"]
-        row = {"model": model, "mode": mode, "n": len(test_ids), "species_acc": round(b["correct"] / len(test_ids), 4)}
-        row |= {f"n_{k}": b[k] for k in BUCKETS}
-        row["close_relative_share_of_errors"] = round((b["same_genus"] + b["same_family"]) / n_err, 4) if n_err else 0.0
-        summary.append(row)
-        pairs_ = collections.Counter((true_cls[i], preds[i]) for i in test_ids if bucket(true_cls[i], preds[i]) == "same_genus")
-        for (t, p), n in pairs_.most_common(10):
-            confusions.append({"model": model, "mode": mode, "true": TAX[t]["species"], "predicted": TAX[p]["species"],
-                               "genus": TAX[t]["genus"], "count": n})
-    summary = pd.DataFrame(summary).sort_values(["mode", "species_acc"], ascending=[True, False])
-    summary.to_csv(RESULTS / "analysis_A_close_relatives.csv", index=False)
-    pd.DataFrame(confusions).to_csv(RESULTS / "analysis_A_top_genus_confusions.csv", index=False)
-    print(summary.to_string(index=False))
-
-    # --- head-to-head: where do the two DPO variants differ? ---
-    a, b_ = P.get((COMPARE_A, MODE)), P.get((COMPARE_B, MODE))
-    if a is None or b_ is None:
-        print(f"\nHead-to-head skipped: need preds/{COMPARE_A}__{MODE}__test.jsonl and preds/{COMPARE_B}__{MODE}__test.jsonl."
-              f" Available: {[f.name for f in files]}")
-    else:
-        cat = collections.defaultdict(list)
-        for i in test_ids:
-            t = true_cls[i]; ba, bb = bucket(t, a[i]), bucket(t, b_[i])
-            close = lambda x: x in ("same_genus", "same_family")
-            if ba == "correct" and close(bb):  cat["A right, B confused a relative"].append(i)
-            if bb == "correct" and close(ba):  cat["B right, A confused a relative"].append(i)
-            if close(ba) and close(bb):         cat["both confused a relative"].append(i)
-            if ba == "correct" and bb != "correct": cat["A right, B wrong (any)"].append(i)
-            if bb == "correct" and ba != "correct": cat["B right, A wrong (any)"].append(i)
-        h2h = pd.DataFrame([{"category": k.replace("A", COMPARE_A, 1).replace("B", COMPARE_B, 1), "images": len(v)}
-                            for k, v in cat.items()])
-        h2h.to_csv(RESULTS / "analysis_A_head_to_head.csv", index=False)
-        print("\n" + h2h.to_string(index=False))
-
-        # --- example figure: mostly A-wins on relatives, some B-wins, one shared failure ---
-        rng = np.random.default_rng(SEED)
-        plan = [("A right, B confused a relative", 4), ("B right, A confused a relative", 2), ("both confused a relative", 2)]
-        chosen = []
-        for k, n in plan:
-            ids = cat[k]
-            chosen += [(k, int(i)) for i in rng.choice(ids, min(n, len(ids)), replace=False)] if ids else []
-        chosen = chosen[:N_EXAMPLES]
-        if chosen:
-            cols = 4; rws = int(np.ceil(len(chosen) / cols))
-            fig, axes = plt.subplots(rws, cols, figsize=(4.2 * cols, 4.8 * rws))
-            for ax in np.ravel(axes):
-                ax.axis("off")
-            for ax, (k, i) in zip(np.ravel(axes), chosen):
-                t = true_cls[i]
-                ax.imshow(Image.open(CUB_DIR / images.at[i, "image_path"]).convert("RGB"))
-                lab = lambda p: TAX[p]["species"] if p else "(unreadable)"
-                ax.set_title(f"True: {TAX[t]['species']}\n"
-                             f"{COMPARE_A.split('_')[1]}: {lab(a[i])} {'✓' if a[i]==t else '✗'}\n"
-                             f"{COMPARE_B.split('_')[1]}: {lab(b_[i])} {'✓' if b_[i]==t else '✗'}", fontsize=10)
-            fig.tight_layout()
-            for ext in ["png", "pdf"]:
-                fig.savefig(RESULTS / "figures" / f"A_examples.{ext}", dpi=300, bbox_inches="tight")
-            plt.show()
-            pd.DataFrame([{"category": k, "image_id": i, "image_path": images.at[i, "image_path"]} for k, i in chosen]) \
-              .to_csv(RESULTS / "figures" / "A_examples_ids.csv", index=False)
-            print("saved results/figures/A_examples.{png,pdf}")
