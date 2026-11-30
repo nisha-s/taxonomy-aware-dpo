@@ -37,6 +37,9 @@ MODELS = [
     ("pretrained_7b", "letter", "Pretrained 7B (their protocol: letter), check vs paper"),
     # trained on the 100 seen species only (src/b100.py); report with --classes data/b100/classes.json
     ("sft_b100", "path", "SFT-b100 (path)"),
+    ("sft_b100", "letter", "SFT-b100 (their protocol: letter)"),
+    ("sft_b100_mixed", "path", "SFT-b100 mixed-format (path)"),
+    ("sft_b100_mixed", "letter", "SFT-b100 mixed-format (their protocol: letter)"),
     ("dpo_random_b100", "path", "SFT-b100 + DPO (Random) (path)"),
     ("dpo_visual_b100", "path", "SFT-b100 + DPO (Visual) (path)"),
     ("dpo_taxonomy_b100", "path", "SFT-b100 + DPO (Taxonomy-Aware) (path)"),
@@ -82,10 +85,12 @@ def main():
     p.add_argument("--config", default="configs/eval.yaml")
     p.add_argument("--classes", default=None, help='JSON {"group": [class_id, ...]}; default: all species')
     p.add_argument("--out-dir", default="results")
+    p.add_argument("--preds-dir", default=None, help="default: paths.preds_dir in the config")
     p.add_argument("--suffix", default="", help="added to the output file names, e.g. _b100")
     args = p.parse_args()
 
     config = load_config(args.config)
+    preds_dir = args.preds_dir or config["paths"]["preds_dir"]
     images = load_images()
     groups = {"all": None}
     if args.classes:
@@ -93,7 +98,7 @@ def main():
 
     results, scored = [], {}
     for tag, scoring, label in MODELS:
-        path = preds_path(config["paths"]["preds_dir"], tag, f"mcq_{scoring}", "test")
+        path = preds_path(preds_dir, tag, f"mcq_{scoring}", "test")
         if not os.path.exists(path):
             print(f"[mcq_metrics] skipping missing file: {path}")
             continue
@@ -106,7 +111,7 @@ def main():
                             **{k: mean(sub, k) for k in ["hca", "leaf", "por", "s_por", "tor", "acc_order",
                                                          "acc_family", "acc_genus", "acc_species"]}})
     if not results:
-        print("[mcq_metrics] no mcq preds found in", config["paths"]["preds_dir"])
+        print("[mcq_metrics] no mcq preds found in", preds_dir)
         return
     os.makedirs(args.out_dir, exist_ok=True)
     write_csv(results, os.path.join(args.out_dir, f"mcq_results_test{args.suffix}.csv"))

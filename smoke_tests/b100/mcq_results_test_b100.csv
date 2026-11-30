@@ -1,0 +1,9 @@
+model,tag,scoring,classes,n,hca,leaf,por,s_por,tor,acc_order,acc_family,acc_genus,acc_species
+SFT-b100 (path),sft_b100,path,seen,2920,90.51,91.34,96.96,96.6,95.73,99.76,98.63,98.12,91.34
+SFT-b100 (path),sft_b100,path,unseen,2874,40.68,46.1,82.37,80.04,74.84,98.78,93.98,90.61,46.1
+SFT-b100 (their protocol: letter),sft_b100,letter,seen,2920,37.67,66.16,76.96,62.34,62.64,82.91,82.95,75.82,66.16
+SFT-b100 (their protocol: letter),sft_b100,letter,unseen,2874,36.29,59.08,77.34,66.36,61.75,93.53,82.05,74.7,59.08
+SFT-b100 mixed-format (path),sft_b100_mixed,path,seen,2920,90.24,91.13,96.86,96.46,95.57,99.76,98.63,97.91,91.13
+SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen,2874,40.47,45.82,82.09,79.82,74.47,98.75,93.91,89.87,45.82
+SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,seen,2920,58.39,72.71,87.23,82.0,78.53,97.71,94.11,84.38,72.71
+SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,unseen,2874,40.22,60.93,79.58,71.14,66.61,94.33,87.3,75.78,60.93
