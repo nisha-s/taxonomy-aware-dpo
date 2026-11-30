@@ -1,0 +1,123 @@
+"""Score the multiple-choice benchmark (src/eval/mcq_eval.py) with the Bottleneck paper's metrics.
+
+Same definitions as utils/metric.py in their repo (CUB: all 4 levels, case-insensitive):
+  HCA     all 4 levels right (their main metric)
+  leaf    species right
+  POR     share of levels right, averaged over images
+  S-POR   share of levels right counting from the top until the first mistake
+  TOR     share of consecutive level pairs that are both right
+plus accuracy per level, and paired bootstrap CIs on HCA and leaf (D's paired_bootstrap_ci, seed 42).
+
+--classes optionally restricts to a set of species (for the seen/unseen split later), given as a JSON file
+{"name": [class_id, ...], ...}; every group is reported separately.
+
+Writes {out_dir}/mcq_results_test.csv and mcq_bootstrap_test.csv.
+
+    python src/eval/mcq_metrics.py --config configs/eval.yaml
+"""
+import argparse
+import csv
+import json
+import os
+import sys
+
+SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, SRC_DIR)
+from common import load_config, load_images, read_jsonl  # noqa: E402
+from eval.metrics import paired_bootstrap_ci, preds_path  # noqa: E402
+
+# (tag, scoring, label)
+MODELS = [
+    ("pretrained", "letter", "Pretrained (their protocol: letter)"),
+    ("pretrained", "path", "Pretrained (path)"),
+    ("sft", "path", "SFT (path)"),
+    ("dpo_random", "path", "SFT + DPO (Random) (path)"),
+    ("dpo_visual", "path", "SFT + DPO (Visual) (path)"),
+    ("dpo_taxonomy", "path", "SFT + DPO (Taxonomy-Aware) (path)"),
+    ("pretrained_7b", "letter", "Pretrained 7B (their protocol: letter), check vs paper"),
+]
+COMPARISONS = [("dpo_taxonomy", "dpo_visual"), ("dpo_taxonomy", "dpo_random"), ("dpo_taxonomy", "sft"),
+               ("dpo_visual", "sft"), ("dpo_random", "sft"), ("sft", "pretrained")]
+
+
+def per_image(row):
+    t = [x.lower() for x in row["truth"]]
+    p = [(x or "").lower() for x in row["pred"]]
+    right = [a == b for a, b in zip(p, t)]
+    lcp = next((i for i, r in enumerate(right) if not r), 4)
+    return {
+        "image_id": row["image_id"],
+        "hca": 100.0 * all(right),
+        "leaf": 100.0 * right[3],
+        "por": 100.0 * sum(right) / 4,
+        "s_por": 100.0 * lcp / 4,
+        "tor": 100.0 * sum(right[i] and right[i + 1] for i in range(3)) / 3,
+        **{f"acc_{lvl}": 100.0 * r for lvl, r in zip(["order", "family", "genus", "species"], right)},
+    }
+
+
+def mean(rows, key):
+    return round(sum(r[key] for r in rows) / len(rows), 2)
+
+
+def write_csv(rows, path):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"[mcq_metrics] wrote {path}")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--config", default="configs/eval.yaml")
+    p.add_argument("--classes", default=None, help='JSON {"group": [class_id, ...]}; default: all species')
+    p.add_argument("--out-dir", default="results")
+    p.add_argument("--suffix", default="", help="added to the output file names, e.g. _b100")
+    args = p.parse_args()
+
+    config = load_config(args.config)
+    images = load_images()
+    groups = {"all": None}
+    if args.classes:
+        groups = {name: set(ids) for name, ids in json.load(open(args.classes)).items()}
+
+    results, scored = [], {}
+    for tag, scoring, label in MODELS:
+        path = preds_path(config["paths"]["preds_dir"], tag, f"mcq_{scoring}", "test")
+        if not os.path.exists(path):
+            print(f"[mcq_metrics] skipping missing file: {path}")
+            continue
+        rows = [per_image(r) for r in read_jsonl(path)]
+        assert len(rows) == len({r["image_id"] for r in rows}) == 5794, f"{path}: expected 5794 unique test images"
+        for group, classes in groups.items():
+            sub = [r for r in rows if classes is None or images[r["image_id"]]["class_id"] in classes]
+            scored[(tag, scoring, group)] = sub
+            results.append({"model": label, "tag": tag, "scoring": scoring, "classes": group, "n": len(sub),
+                            **{k: mean(sub, k) for k in ["hca", "leaf", "por", "s_por", "tor", "acc_order",
+                                                         "acc_family", "acc_genus", "acc_species"]}})
+    if not results:
+        print("[mcq_metrics] no mcq preds found in", config["paths"]["preds_dir"])
+        return
+    os.makedirs(args.out_dir, exist_ok=True)
+    write_csv(results, os.path.join(args.out_dir, f"mcq_results_test{args.suffix}.csv"))
+    for r in results:
+        print(r)
+
+    boot = []
+    for a, b in COMPARISONS:
+        for group in groups:
+            ka, kb = (a, "path", group), (b, "path", group)
+            if ka not in scored or kb not in scored:
+                continue
+            for key in ["hca", "leaf"]:
+                res = paired_bootstrap_ci(scored[ka], scored[kb], metric_key=key,
+                                          n_resamples=config["bootstrap"]["n_resamples"], seed=config["bootstrap"]["seed"])
+                boot.append({"model_a": a, "model_b": b, "classes": group, "metric": key,
+                             **{k: round(v, 4) for k, v in res.items()}})
+    if boot:
+        write_csv(boot, os.path.join(args.out_dir, f"mcq_bootstrap_test{args.suffix}.csv"))
+
+
+if __name__ == "__main__":
+    main()

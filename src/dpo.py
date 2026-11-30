@@ -1,4 +1,4 @@
-"""B5: the ONE DPO script everyone uses (plan section 11). Only --variant changes between the three real runs.
+"""DPO on top of the SFT model. The same script for all three runs; only --variant (which pair file) changes.
 
 - Starts from C's merged SFT model and adds a NEW LoRA with the same settings as SFT (the `lora` block of
   configs/sft.yaml: r=16, alpha=32, language model only). The vision encoder and projector stay frozen.
@@ -11,11 +11,8 @@
 
 The learning rate is fixed at DPO_LR (below), picked by the LR check, so all three runs use the same one.
 
-Real runs (on Modal: modal run modal_app.py::dpo, see README):
-    python -m src.train.dpo --variant visual
-
-Smoke test:
-    python -m src.train.dpo --variant random --max_steps 5 --name smoke_test
+On Modal (see README):  modal run --detach modal_app.py::dpo --variant visual
+Directly:               python src/dpo.py --variant visual
 """
 import argparse
 import hashlib
@@ -28,7 +25,7 @@ from peft import LoraConfig
 from transformers import Qwen2_5_VLForConditionalGeneration, TrainerCallback
 from trl import DPOConfig, DPOTrainer
 
-from src.common import (
+from common import (
     CKPT,
     CUB_DIR,
     LORA,
@@ -57,13 +54,10 @@ def check_inputs(args, pairs_file):
     missing = [r["image_path"] for r in rows if not (CUB_DIR / r["image_path"]).exists()]
     assert not missing, f"{len(missing)} images missing under {CUB_DIR}, e.g. {missing[0]}"
 
-    manifest = pairs_file.parent / "MANIFEST.json"  # written by A when the pair files are frozen
+    manifest = pairs_file.parent / "MANIFEST.json"  # written by A when the pair files were frozen
     if manifest.exists():
         expected = read_json(manifest)["sha256"][f"pairs/{pairs_file.name}"]
         assert hashlib.sha256(pairs_file.read_bytes()).hexdigest() == expected, f"{pairs_file} differs from MANIFEST"
-        print("pair file matches the frozen MANIFEST.json")
-    else:
-        print("note: no MANIFEST.json next to the pair file (fine for tests; real runs should use frozen pairs)")
     return rows
 
 
@@ -130,10 +124,7 @@ def main():
             print(f"already finished at step {state['global_step']} ({last}); nothing to do")
             return
 
-    on_gpu = torch.cuda.is_available()  # bf16 on the L4; fp32 only for CPU/Mac smoke tests
-    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-        args.model, dtype=torch.bfloat16 if on_gpu else torch.float32
-    )
+    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(args.model, dtype=torch.bfloat16)
     peft_config = LoraConfig(
         r=LORA["r"], lora_alpha=LORA["alpha"], lora_dropout=LORA["dropout"],
         target_modules=LORA["target_modules_regex"], task_type="CAUSAL_LM"
@@ -149,7 +140,7 @@ def main():
         warmup_steps=0.1,  # < 1 means a fraction of all steps
         beta=0.1,
         max_length=None,  # never truncate: that could cut image tokens
-        bf16=on_gpu,
+        bf16=True,
         activation_checkpointing=True,
         logging_steps=10,
         save_strategy="steps",
@@ -170,8 +161,6 @@ def main():
     if last:
         print("resuming from", last)
     trainer.train(resume_from_checkpoint=last)
-    if on_gpu:
-        print(f"peak GPU memory: {torch.cuda.max_memory_allocated() / 1e9:.1f} GB")
     print("done. checkpoints in", out)
 
 

@@ -1,16 +1,12 @@
 .venv/
 __pycache__/
 *.pyc
-sft_merged/
-sft_test_adapter
-train_log.csv
-preds/
-.pytest_cache/
 .DS_Store
-# Task B outputs live on Drive / the Modal volume, not in git
+# outputs that live on Drive / the Modal volume, not in git
+preds/
+sft_merged/
 /features/
 /scores/
 /ckpt/
 *.npy
 *.safetensors
-/pairs_rebuilt/

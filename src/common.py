@@ -240,7 +240,7 @@ def write_run_info(output_dir, config, extra=None):
 
 # ---------------------------------------------------------------------------
 # Task B: paths, fixed settings, answer format and the taxonomy tree
-# (used by src/features, src/classifier, src/train/dpo.py and src/analysis)
+# (used by src/features.py, src/classifier.py, src/dpo.py and src/analysis)
 #
 # Data conventions (from Part A):
 # - image_id   = CUB's integer id from images.txt

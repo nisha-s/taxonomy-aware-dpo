@@ -1,4 +1,4 @@
-"""B2: one feature vector per image from the FROZEN Qwen2.5-VL-3B vision encoder.
+"""One feature vector per image from the FROZEN Qwen2.5-VL-3B vision encoder.
 
 For each image: run the vision tower + patch merger (the tokens the language model actually sees, 2048-d each)
 and average them into one 2048-d vector.
@@ -10,7 +10,7 @@ Writes, for split in train/val/test:
 Runs on a Mac (MPS), a Colab T4 or CPU. A split whose .npy already exists is skipped, so after an
 interruption just run it again.
 
-    python -m src.features.extract
+    python src/features.py
 """
 import numpy as np
 import torch
@@ -18,7 +18,7 @@ from PIL import Image
 from tqdm import tqdm
 from transformers import Qwen2_5_VLForConditionalGeneration
 
-from src.common import (
+from common import (
     CUB_DIR,
     FEATURES,
     MAX_PIXELS,

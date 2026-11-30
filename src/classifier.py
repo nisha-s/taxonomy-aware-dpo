@@ -1,4 +1,4 @@
-"""B3 + B4: linear classifier on the frozen image features.
+"""Linear classifier on the frozen image features.
 
 1. Pick the regularization strength C on val (val is for selection; test is not touched).
 2. 5-fold cross-fit on train: each fold's model scores the fifth of train it did NOT see.
@@ -11,7 +11,7 @@
 
 CPU only, a few minutes.
 
-    python -m src.classifier.crossfit
+    python src/classifier.py
 """
 import numpy as np
 from sklearn.linear_model import LogisticRegression
@@ -19,7 +19,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.common import (
+from common import (
     FEATURES,
     N_CLASSES,
     PREDS,

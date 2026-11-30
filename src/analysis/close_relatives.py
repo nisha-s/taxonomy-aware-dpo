@@ -1,6 +1,6 @@
-"""A8: confusions between close relatives, DPO-taxonomy vs DPO-visual head to head, and example images.
+"""Confusions between close relatives, DPO-taxonomy vs DPO-visual head to head, and example images.
 
-Section 8 of Part A's notebook (data_and_pairs.py), moved here so it reads the repo's test predictions and
+Section 8 of Part A's notebook (src/data_and_pairs.py), moved here so it reads the repo's test predictions and
 scores them with D's code (src/eval/metrics.py), like the results table and src/analysis/tree_distance.py.
 
 Reads {preds_dir}/{tag}__{mode}__{split}.jsonl for every model below that has a file (others are skipped).
@@ -12,7 +12,7 @@ Writes (to --out-dir, default results/):
     figures/A_examples_{split}.{png,pdf}        example images for the poster (needs the CUB images, --cub)
     figures/A_examples_ids_{split}.csv          the image ids in that figure
 
-    python -m src.analysis.close_relatives --config configs/eval.yaml --split test --cub /path/to/CUB_200_2011
+    python src/analysis/close_relatives.py --config configs/eval.yaml --split test --cub /path/to/CUB_200_2011
 """
 import argparse
 import collections

@@ -11,7 +11,8 @@
   modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/checkpoint-300 --tag sft --split test
 
   modal run modal_app.py::dpo --variant random --max-steps 5 --name smoke_test
-  modal run --detach modal_app.py::dpo --variant visual      # lr is fixed in src/train/dpo.py (DPO_LR)
+  modal run --detach modal_app.py::dpo --variant visual      # lr is fixed in src/dpo.py (DPO_LR)
+  modal run --detach modal_app.py::mcq_evaluate --model-path /vol/ckpt/sft_merged --tag sft --scoring path
 """
 
 import json
@@ -56,7 +57,7 @@ def with_repo(img):
     return (
         img.env({
             "HF_HOME": f"{VOLUME_PATH}/hf_cache",  # weights download once
-            # where src/train/dpo.py finds pairs/, ckpt/ and the images (see src/common.py)
+            # where src/dpo.py finds pairs/, ckpt/ and the images (see src/common.py)
             "TADPO_ROOT": VOLUME_PATH,
             "TADPO_CUB": CUB_ROOT,
         })
@@ -208,6 +209,18 @@ def evaluate(model_path: str | None = None, tag: str | None = None, split: str |
     run_and_commit(score_cmd)
 
 
+# the Bottleneck paper's CUB multiple-choice benchmark on one merged model (src/eval/mcq_eval.py)
+@app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
+def mcq_evaluate(model_path: str, tag: str, scoring: str, max_pixels: int | None = None, limit: int | None = None):
+    cmd = ["python", "src/eval/mcq_eval.py", "--config", "configs/eval_modal.yaml",
+           "--model-path", model_path, "--tag", tag, "--scoring", scoring]
+    if max_pixels is not None:
+        cmd += ["--max-pixels", str(max_pixels)]
+    if limit is not None:
+        cmd += ["--limit", str(limit)]
+    run_and_commit(cmd)
+
+
 # merges every checkpoint (~7.5 GB each on the volume) and runs val inference for each
 @app.function(image=eval_image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=8 * 60 * 60)
 def select_checkpoint(checkpoints: str | None = None, backend: str | None = None, limit: int | None = None,
@@ -233,8 +246,8 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
 def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
-    # no lr argument on purpose: it is fixed in src/train/dpo.py (DPO_LR), the same for all three runs
-    cmd = ["python", "-u", "-m", "src.train.dpo", "--variant", variant, "--max_steps", str(max_steps)]
+    # no lr argument on purpose: it is fixed in src/dpo.py (DPO_LR), the same for all three runs
+    cmd = ["python", "-u", "src/dpo.py", "--variant", variant, "--max_steps", str(max_steps)]
     if name is not None:
         cmd += ["--name", name]
     if model is not None:
