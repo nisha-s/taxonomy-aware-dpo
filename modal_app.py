@@ -11,7 +11,8 @@
   modal run --detach modal_app.py::evaluate --model-path /vol/ckpt/select_merged/checkpoint-300 --tag sft --split test
 
   modal run modal_app.py::dpo --variant random --max-steps 5 --name smoke_test
-  modal run --detach modal_app.py::dpo --variant visual      # lr is fixed in src/train/dpo.py (DPO_LR)
+  modal run --detach modal_app.py::dpo --variant visual      # lr is fixed in src/dpo.py (DPO_LR)
+  modal run --detach modal_app.py::mcq_evaluate --model-path /vol/ckpt/sft_merged --tag sft --scoring path
 """
 
 import json
@@ -56,7 +57,7 @@ def with_repo(img):
     return (
         img.env({
             "HF_HOME": f"{VOLUME_PATH}/hf_cache",  # weights download once
-            # where src/train/dpo.py finds pairs/, ckpt/ and the images (see src/common.py)
+            # where src/dpo.py finds pairs/, ckpt/ and the images (see src/common.py)
             "TADPO_ROOT": VOLUME_PATH,
             "TADPO_CUB": CUB_ROOT,
         })
@@ -245,8 +246,8 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
 @app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=6 * 60 * 60,
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
 def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None):
-    # no lr argument on purpose: it is fixed in src/train/dpo.py (DPO_LR), the same for all three runs
-    cmd = ["python", "-u", "-m", "src.train.dpo", "--variant", variant, "--max_steps", str(max_steps)]
+    # no lr argument on purpose: it is fixed in src/dpo.py (DPO_LR), the same for all three runs
+    cmd = ["python", "-u", "src/dpo.py", "--variant", variant, "--max_steps", str(max_steps)]
     if name is not None:
         cmd += ["--name", name]
     if model is not None:

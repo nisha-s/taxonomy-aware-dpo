@@ -22,8 +22,8 @@ Setup and continue from any section.
 | 3. Splits | 1 | `data/splits.json`, `data/images.csv` |
 | 4. SFT files | 2, 3 | `data/sft_train.jsonl`, `data/sft_val.jsonl` |
 | 5. Sampler tests | — | nothing (asserts only) |
-| 6. Pair files | 2–4 + B's `scores/train_crossfit_logits.npy` | `pairs/{random,visual,taxonomy}.jsonl`, `pairs/stats.csv` |
-| 7. Freeze pairs | 6, after team review | `pairs/MANIFEST.json` |
+| 6. Pair files | 2–4 + B's `scores/train_crossfit_logits.npy` | `pairs/{random,visual,taxonomy}.jsonl`, `pairs/stats.csv` (once frozen: rebuilt into `pairs_rebuilt/` and checked) |
+| 7. Freeze pairs | 6, after team review | `pairs/MANIFEST.json` (once frozen: checks the hashes) |
 | 8. Close-relative analysis | moved to `src/analysis/close_relatives.py` | `results/analysis_A_*_test.csv`, `results/figures/A_examples_test.*` |
 
 **Conventions every other part relies on**
@@ -399,16 +399,12 @@ Needs B's `scores/train_crossfit_logits.npy` (shape `len(splits["train"]) × 200
 column *c* = `class_id c+1`, each row from a fold that did not see that image). If B also saves
 `scores/train_crossfit_ids.json` (the image ids in row order), the row order is checked against it.
 
-**Before B's scores exist**, set `USE_MOCK_SCORES = True` to test the whole pipeline. Mock output goes to
-`pairs_mock/`, never to `pairs/`.
-
 Two pairs per image (one per wrong answer). Extra fields beyond the shared contract
 (`pair_id`, `slot`, `true_class`, `neg_rank`, `tree_distance`) help C's pair-hardness analysis; B's DPO loader
 can ignore them.
 """
 
 # 6. Build pairs
-USE_MOCK_SCORES = False
 VARIANTS = ["random", "visual", "taxonomy"]
 
 tax = json.loads((DATA / "taxonomy.json").read_text())
@@ -419,23 +415,10 @@ tree = Tree(tax)
 train_ids = splits["train"]
 true_idx = np.array([int(images.at[i, "class_id"]) - 1 for i in train_ids])
 
-def mock_scores():
-    """Plausible fake logits: true class and its relatives score higher. For pipeline tests only."""
-    rng = np.random.default_rng(0)
-    x = rng.normal(size=(len(train_ids), N_CLASSES))
-    x += 1.5 * (tree.depth[true_idx] / 3.0)
-    x[np.arange(len(train_ids)), true_idx] += rng.normal(2.0, 1.5, len(train_ids))
-    return x.astype(np.float32)
-
-score_path = SCORES / "train_crossfit_logits.npy"
-if USE_MOCK_SCORES:
-    scores, out_dir = mock_scores(), ROOT / "pairs_mock"
-    print("USING MOCK SCORES — output goes to pairs_mock/, not pairs/")
-else:
-    assert score_path.exists(), f"{score_path} not found yet; ask B, or set USE_MOCK_SCORES = True to test"
-    scores, out_dir = np.load(score_path).astype(np.float32), PAIRS
+scores = np.load(SCORES / "train_crossfit_logits.npy").astype(np.float32)
 # once frozen, never overwrite pairs/: rebuild into pairs_rebuilt/ and check the files come out identical
-frozen = (out_dir / "MANIFEST.json").exists()
+out_dir = PAIRS
+frozen = (PAIRS / "MANIFEST.json").exists()
 if frozen:
     out_dir = ROOT / "pairs_rebuilt"
     print("pairs/ is FROZEN: rebuilding into pairs_rebuilt/ to check they come out identical")
@@ -445,7 +428,7 @@ out_dir.mkdir(exist_ok=True)
 assert scores.shape == (len(train_ids), N_CLASSES), f"scores shape {scores.shape}, expected {(len(train_ids), N_CLASSES)}"
 assert np.isfinite(scores).all(), "scores contain NaN/inf"
 ids_file = SCORES / "train_crossfit_ids.json"
-if not USE_MOCK_SCORES and ids_file.exists():
+if ids_file.exists():
     assert json.loads(ids_file.read_text()) == train_ids, "score rows are not in splits['train'] order"
 top1 = float((scores.argmax(1) == true_idx).mean())
 print(f"cross-fit classifier top-1 on train: {top1:.1%}")
@@ -535,8 +518,8 @@ for v in VARIANTS:
 
 """## 7. Freeze the pair files (after the team has reviewed them)
 Writes `pairs/MANIFEST.json` with the SHA-256 of every pair file, the score file and `taxonomy.json`.
-After this, section 6 refuses to overwrite, and anyone can run `verify_pairs()` before training to be sure
-they train on exactly the frozen files.
+After this, section 6 rebuilds into `pairs_rebuilt/` and checks the files come out identical, and this
+section checks every frozen file against its hash.
 """
 
 # 7. Freeze
@@ -546,10 +529,9 @@ def verify_pairs(pairs_dir=PAIRS):
         assert sha256(ROOT / name) == h, f"{name} changed since freezing!"
     print("pairs verified against MANIFEST.json (frozen", m["frozen_at"] + ")")
 
-FREEZE_NOW = True   # set True once the team has reviewed section 6b
 if (PAIRS / "MANIFEST.json").exists():
     verify_pairs()
-elif FREEZE_NOW:
+else:
     files = [f"pairs/{v}.jsonl" for v in VARIANTS] + ["pairs/stats.csv", "scores/train_crossfit_logits.npy",
              "data/taxonomy.json", "data/splits.json", "data/sft_train.jsonl"]
     manifest = {"frozen_at": datetime.datetime.now().isoformat(timespec="seconds"), "seed": SEED,
@@ -558,14 +540,12 @@ elif FREEZE_NOW:
                 "sha256": {f: sha256(ROOT / f) for f in files}}
     write_json(manifest, PAIRS / "MANIFEST.json")
     print(json.dumps(manifest, indent=2))
-else:
-    print("not frozen yet")
 
 """## 8. Analysis: confusions between close relatives + example images
 Moved to `src/analysis/close_relatives.py` so it reads the repo's `test_preds/` and scores every answer with D's
 code (`src/eval/metrics.py`), the same way as the results table. From the repo root:
 
-    python -m src.analysis.close_relatives --split test --cub /path/to/CUB_200_2011
+    python src/analysis/close_relatives.py --split test --cub /path/to/CUB_200_2011
 
 It writes `results/analysis_A_close_relatives_test.csv`, `analysis_A_top_genus_confusions_test.csv`,
 `analysis_A_head_to_head_test.csv` and `results/figures/A_examples_test.{png,pdf}`.

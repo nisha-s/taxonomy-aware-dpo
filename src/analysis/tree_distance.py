@@ -1,4 +1,4 @@
-"""B8: how far off are the mistakes? Tree-distance chart and the most common distant mistakes.
+"""How far off are the mistakes? Tree-distance chart and the most common distant mistakes.
 
 Every preds file is scored with D's score_preds (src/eval/metrics.py), the same code as the results table
 (src/eval/summarize.py), so parsing, species matching and tree distances are identical. Tree distance:
@@ -12,7 +12,7 @@ Writes (to --out-dir, default results/):
     analysis_B_distant_mistakes_{split}.csv   per model: the 10 most common different-order confusions
     B_tree_distance_{split}.{png,pdf}         where each model's errors land in the tree
 
-    python -m src.analysis.tree_distance --config configs/eval.yaml --split test
+    python src/analysis/tree_distance.py --config configs/eval.yaml --split test
 """
 import argparse
 import collections

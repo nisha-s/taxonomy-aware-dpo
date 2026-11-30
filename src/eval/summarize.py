@@ -18,7 +18,7 @@ from common import load_config  # noqa: E402
 from eval.metrics import paired_bootstrap_ci, preds_path, score_preds  # noqa: E402
 
 DEFAULT_MODELS = [
-    ("classifier", "species_only", "Classifier + Lookup"),  # B's baseline (src/classifier/crossfit.py)
+    ("classifier", "species_only", "Classifier + Lookup"),  # B's baseline (src/classifier.py)
     ("pretrained", "species_only", "Pretrained (Species + Lookup)"),
     ("pretrained", "path", "Pretrained (Unrestricted)"),
     ("sft", "species_only", "SFT (Species + Lookup)"),

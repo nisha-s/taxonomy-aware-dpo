@@ -5,31 +5,29 @@ LoRA fine-tuning of Qwen2.5-VL-3B-Instruct to output a bird's taxonomic path
 
 ## Layout
 
-- `src/sft.py`: LoRA SFT
-- `src/merge.py`: merge a LoRA checkpoint into the base model
-- `src/common.py`: shared prompt / image / processor / model helpers
-- `configs/sft_modal.yaml`: config for Modal (`configs/sft.yaml` is the same with Drive paths)
-- `data/`: taxonomy, splits, image list, sft jsonl. CUB images aren't in the repo
-- `pairs/`: DPO preference pairs (random, visual, taxonomy) + `MANIFEST.json`
-- `src/eval/infer.py`: predictions for a split with a merged model (vllm, or `--backend hf`)
-- `src/eval/metrics.py`: scoring + paired bootstrap
-- `src/eval/select_checkpoint.py`: merge + val-score every sft checkpoint, name the best
-- `configs/eval_modal.yaml`: eval config for Modal (`configs/eval.yaml` is the same with local paths)
-- `tests/`: metrics unit tests
-- `modal_app.py`: `prepare_data`, `train`, `merge`, `select_checkpoint`, `evaluate`, `dpo`, `mcq_evaluate`
-- `requirements-eval.txt`: eval image (vllm pins its own torch/transformers)
-- `data_and_pairs.py`: Part A. Builds `data/` (taxonomy, splits, images.csv, sft jsonl) and `pairs/` from CUB and
-  the classifier scores. Re-running it reproduces both byte for byte (it checks `pairs/MANIFEST.json`)
-- `src/train/dpo.py`: the one DPO script for all three variants
-- `src/features/`, `src/classifier/`: vision-encoder features and the cross-fit classifier whose scores the pairs were built from
-- `src/eval/summarize.py`: results table, paired bootstrap CIs, main poster chart
-- `src/analysis/`: tree-distance chart and distant-mistake table (`tree_distance.py`), close-relative
-  confusions, DPO-taxonomy vs DPO-visual head to head and example images (`close_relatives.py`)
-- `src/eval/mcq_eval.py`, `src/eval/mcq_metrics.py`, `data/mcq/`: the Bottleneck paper's CUB multiple-choice
-  benchmark (Tan et al. 2026) on our models
-- `test_preds/`: the final test predictions of every model, `{tag}__{mode}__test.jsonl`
-- `results/`: tables and figures made from `test_preds/`
-- `docs/task_b.md`: Task B notes (features, classifier, DPO settings, results so far)
+Pipeline: data and pairs (A) -> features and classifier (B) -> SFT (C) -> DPO x3 (B's script) -> eval (D) -> analysis.
+
+```
+configs/            sft.yaml / eval.yaml (local or Drive paths), *_modal.yaml (same, volume paths)
+data/               taxonomy, splits, image list, SFT jsonl; data/mcq/ = the Bottleneck paper's CUB benchmark
+pairs/              DPO preference pairs (random, visual, taxonomy) + MANIFEST.json
+src/
+  common.py         shared prompts, image/processor/model helpers, paths, taxonomy tree
+  data_and_pairs.py A: builds data/ and pairs/ (re-running reproduces them byte for byte)
+  features.py       B: frozen vision-encoder features, one vector per image
+  classifier.py     B: cross-fit classifier (scores the pairs are built from) + classifier baseline
+  sft.py, merge.py  C: LoRA SFT, merge a LoRA checkpoint into its base model
+  dpo.py            B: the one DPO script for all three variants
+  eval/             D: infer.py, metrics.py, select_checkpoint.py, summarize.py;
+                    mcq_eval.py, mcq_metrics.py (Bottleneck benchmark)
+  analysis/         tree_distance.py, close_relatives.py
+tests/              unit tests (python -m unittest discover -s tests -v)
+test_preds/         final test predictions of every model, {tag}__{mode}__test.jsonl
+results/            tables and figures made from test_preds/
+modal_app.py        Modal functions: prepare_data, train, merge, select_checkpoint, evaluate, dpo, mcq_evaluate
+```
+
+Model weights are not in git: `sft_merged` and every checkpoint are on the Modal volume (`/vol/ckpt/`) and on Drive.
 
 ## Shared contracts
 
@@ -111,7 +109,7 @@ Needs `/vol/ckpt/sft_merged` (from `merge` above) and `prepare_data` (copies `pa
 runs use the same script and settings; only `--variant` changes. Each run writes its own `/vol/ckpt/<name>/`,
 so different runs can go at the same time. Rerun the same command to resume.
 
-The learning rate is fixed at **5e-6** in `src/train/dpo.py` (`DPO_LR`), so there is no `--lr` to get wrong.
+The learning rate is fixed at **5e-6** in `src/dpo.py` (`DPO_LR`), so there is no `--lr` to get wrong.
 It was picked by the LR check (150 steps of DPO-random from `sft_merged`, val species accuracy): SFT 82.67%,
 lr 5e-6 83.50%, lr 5e-5 61.17% (5e-5 broke the answers: valid paths 96.5% -> 30%).
 
@@ -146,15 +144,15 @@ Then copy the test preds into the repo: `modal volume get tadpo-vol /preds/dpo_v
 
 ```bash
 python src/eval/summarize.py --split test                  # results/master_results_test.csv, paired_bootstrap_test.csv, poster chart
-python -m src.analysis.tree_distance --split test          # results/analysis_B_*_test.csv, B_tree_distance_test.png
-python -m src.analysis.close_relatives --split test --cub /path/to/CUB_200_2011   # results/analysis_A_*_test.csv, figures/
+python src/analysis/tree_distance.py --split test         # results/analysis_B_*_test.csv, B_tree_distance_test.png
+python src/analysis/close_relatives.py --split test --cub /path/to/CUB_200_2011   # results/analysis_A_*_test.csv, figures/
 ```
 
 ## Bottleneck-paper benchmark (multiple choice, on Modal)
 
 4 questions per test image (order, family, genus, species), 4 options each, from `data/mcq/`. `letter` is the
-paper's own protocol (the model writes a letter); `path` picks, level by level, the option the model finds most likely as the next part of its path, which
-is the fair reading for our models, trained to write the full path.
+paper's own protocol (the model writes a letter). `path` picks, level by level, the option the model finds most
+likely as the next part of its path: the fair reading for our models, which were trained to write the full path.
 
 ```bash
 modal run --detach modal_app.py::mcq_evaluate --model-path Qwen/Qwen2.5-VL-3B-Instruct --tag pretrained --scoring letter

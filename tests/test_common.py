@@ -1,4 +1,8 @@
-from src.common import Tree, norm, render_path
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+from common import Tree, norm, render_path  # noqa: E402
 
 # Same mini tree as Part A's run_sampler_tests():
 # O1 > F1 > {G1: c0, c1 ; G2: c2} ; O1 > F2 > G3: c3 ; O2 > F3 > G4: c4, c5 ; O2 > F5 > G6: c7 ; O3 > F4 > G5: c6
