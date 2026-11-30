@@ -9,7 +9,7 @@ paths:
   images_csv: data/images.csv
   taxonomy: data/taxonomy.json
   model_path: sft_merged     # merged model (src/merge.py output), not a lora adapter
-  preds_dir: preds
+  preds_dir: test_preds        # tracked in git: everyone adds their final {tag}__{mode}__test.jsonl here
   select_merged_root: ckpt/select_merged   # select_checkpoint.py merges each checkpoint here
 
 infer:

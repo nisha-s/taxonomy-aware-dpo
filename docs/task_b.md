@@ -28,7 +28,7 @@ C: SFT ────────────────────────�
 | 5 | **DPO script** `src/train/dpo.py`, tested on the base model | `pairs/*.jsonl` | the script everyone uses | A100 |
 | 6 | **LR check**: ~150 steps of DPO-**random** at 5e-6 and 5e-5 | `ckpt/sft_merged`, `pairs/random.jsonl` | the chosen LR for all three runs | A100 |
 | 7 | Train **DPO-visual**, val-check every checkpoint, test-eval the best | `pairs/visual.jsonl` | `ckpt/dpo_visual_s42/`, `preds/dpo_visual_s42__*` | A100 |
-| 8 | Analysis: distant mistakes + tree-distance charts | everyone's `preds/*__test.jsonl` | `results/`, figures | CPU |
+| 8 | Analysis: distant mistakes + tree-distance charts | everyone's `test_preds/*__test.jsonl` | `results/`, figures | CPU |
 | 9 | Poster: method diagram (SFT → 3 DPO), "why close relatives focus the species name" | — | poster section | — |
 
 ## Contracts I must meet (from A's notebook; A asserts on these)
