@@ -1,0 +1,117 @@
+"""Seen/unseen-species setup (like HiR², He et al. 2026): train on 100 species, test on all 200.
+
+1. Pick 100 "seen" species at random (seed 42); the other 100 are "unseen".
+2. data/b100/: classes.json {"seen": [...], "unseen": [...]}, splits.json (train and val: seen species only,
+   test: all), sft_train.jsonl and sft_val.jsonl (rows of data/sft_*.jsonl for seen species).
+3. Cross-fit classifier on the seen species' training images (5 folds, 100 classes, C=0.03 as in the full run).
+4. pairs/b100/{random,visual,taxonomy}.jsonl: the same three samplers as src/data_and_pairs.py, but every wrong
+   answer is a seen species, so no unseen species name is ever trained on.
+
+CPU, about a minute. Needs features/ (src/features.py) under TADPO_ROOT.
+
+    TADPO_ROOT="tadpo 2" python src/b100.py
+"""
+from pathlib import Path
+
+import numpy as np
+from sklearn.model_selection import StratifiedKFold
+
+from classifier import load_split, make_classifier
+from common import (
+    DATA,
+    REPO_ROOT,
+    SEED,
+    Tree,
+    load_images,
+    load_splits,
+    load_taxonomy,
+    read_jsonl,
+    render_path,
+    write_json,
+    write_jsonl,
+)
+
+N_SEEN = 100
+BEST_C = 0.03  # picked on val by src/classifier.py for the full run
+LEVEL_NAMES = ["root", "order", "family", "genus"]  # index = depth of the shared ancestor
+OUT_DATA = DATA / "b100"
+OUT_PAIRS = Path(REPO_ROOT) / "pairs" / "b100"
+
+
+def ranked_wrong(scores, t, seen):
+    """Seen classes other than t, best score first (ties by class index), as in data_and_pairs.py."""
+    order = np.lexsort((np.arange(len(scores)), -scores))
+    return [int(c) for c in order if c != t and c in seen]
+
+
+def pick(variant, scores, t, tree, seen, image_id):
+    wrong = ranked_wrong(scores, t, seen)
+    if variant == "random":
+        rng = np.random.default_rng([SEED, int(image_id)])
+        return [int(c) for c in rng.choice(sorted(wrong), 2, replace=False)], False
+    if variant == "visual":
+        return wrong[:2], False
+    # taxonomy: best-scoring class in the closest group, then the best one from a less specific group
+    depth = tree.depth[t, wrong]
+    close = [c for c, d in zip(wrong, depth) if d == depth.max()]
+    far = [c for c, d in zip(wrong, depth) if d < depth.max()]
+    if not far:
+        return wrong[:2], True
+    return [close[0], far[0]], False
+
+
+def main():
+    tax = load_taxonomy()
+    tree = Tree(tax)
+    images = load_images()
+    splits = load_splits()
+
+    rng = np.random.default_rng(SEED)
+    seen_ids = sorted(int(c) for c in rng.choice(np.arange(1, 201), N_SEEN, replace=False))  # class_id 1..200
+    unseen_ids = sorted(set(range(1, 201)) - set(seen_ids))
+    seen = {c - 1 for c in seen_ids}  # 0-based class index
+    is_seen = lambda i: images[i]["class_id"] - 1 in seen  # noqa: E731
+
+    OUT_DATA.mkdir(parents=True, exist_ok=True)
+    write_json({"seen": seen_ids, "unseen": unseen_ids}, OUT_DATA / "classes.json")
+    b100_splits = {"train": [i for i in splits["train"] if is_seen(i)],
+                   "val": [i for i in splits["val"] if is_seen(i)],
+                   "test": splits["test"]}
+    write_json(b100_splits, OUT_DATA / "splits.json")
+    for split in ["train", "val"]:
+        rows = [r for r in read_jsonl(DATA / f"sft_{split}.jsonl") if is_seen(r["image_id"])]
+        assert [r["image_id"] for r in rows] == b100_splits[split]
+        write_jsonl(rows, OUT_DATA / f"sft_{split}.jsonl")
+    print({k: len(v) for k, v in b100_splits.items()}, "seen species:", len(seen_ids))
+
+    # cross-fit scores for the seen species' training images (columns = all 200 classes, unseen ones never win)
+    X, y = load_split("train", splits, images)
+    keep = np.array([is_seen(i) for i in splits["train"]])
+    X, y, train_ids = X[keep], y[keep], b100_splits["train"]
+    scores = np.full((len(y), len(tax)), -np.inf)
+    for fit_rows, held_out in StratifiedKFold(5, shuffle=True, random_state=SEED).split(X, y):
+        clf = make_classifier(BEST_C).fit(X[fit_rows], y[fit_rows])
+        scores[np.ix_(held_out, clf.classes_)] = clf.decision_function(X[held_out])
+    print(f"cross-fit top-1 on seen training images: {(scores.argmax(1) == y).mean():.1%}")
+
+    OUT_PAIRS.mkdir(parents=True, exist_ok=True)
+    prompt = read_jsonl(DATA / "sft_train.jsonl")[0]["prompt"]
+    for variant in ["random", "visual", "taxonomy"]:
+        rows = []
+        for k, (image_id, t) in enumerate(zip(train_ids, y)):
+            negs, fallback = pick(variant, scores[k], int(t), tree, seen, image_id)
+            for slot, c in enumerate(negs, start=1):
+                assert c in seen and c != t
+                rows.append({"pair_id": f"{image_id}_{slot}", "image_id": image_id,
+                             "image_path": images[image_id]["image_path"], "prompt": prompt,
+                             "chosen": render_path(tax[int(t)]), "rejected": render_path(tax[c]),
+                             "true_class": int(t) + 1, "neg_class": c + 1, "slot": slot,
+                             "neg_group": LEVEL_NAMES[tree.depth[t, c]], "fallback": fallback,
+                             "tree_distance": tree.distance(int(t), c)})
+        write_jsonl(rows, OUT_PAIRS / f"{variant}.jsonl")
+        dist = np.mean([r["tree_distance"] for r in rows])
+        print(f"pairs/b100/{variant}.jsonl: {len(rows)} pairs, mean tree distance of the wrong answer {dist:.2f}")
+
+
+if __name__ == "__main__":
+    main()

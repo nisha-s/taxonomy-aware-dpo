@@ -35,9 +35,18 @@ MODELS = [
     ("dpo_visual", "path", "SFT + DPO (Visual) (path)"),
     ("dpo_taxonomy", "path", "SFT + DPO (Taxonomy-Aware) (path)"),
     ("pretrained_7b", "letter", "Pretrained 7B (their protocol: letter), check vs paper"),
+    # trained on the 100 seen species only (src/b100.py); report with --classes data/b100/classes.json
+    ("sft_b100", "path", "SFT-b100 (path)"),
+    ("dpo_random_b100", "path", "SFT-b100 + DPO (Random) (path)"),
+    ("dpo_visual_b100", "path", "SFT-b100 + DPO (Visual) (path)"),
+    ("dpo_taxonomy_b100", "path", "SFT-b100 + DPO (Taxonomy-Aware) (path)"),
+    ("dpo_taxonomy_b100_plain", "path", "SFT-b100 + plain DPO (Taxonomy-Aware, no SFT loss) (path)"),
 ]
 COMPARISONS = [("dpo_taxonomy", "dpo_visual"), ("dpo_taxonomy", "dpo_random"), ("dpo_taxonomy", "sft"),
-               ("dpo_visual", "sft"), ("dpo_random", "sft"), ("sft", "pretrained")]
+               ("dpo_visual", "sft"), ("dpo_random", "sft"), ("sft", "pretrained"),
+               ("dpo_taxonomy_b100", "dpo_visual_b100"), ("dpo_taxonomy_b100", "dpo_random_b100"),
+               ("dpo_taxonomy_b100", "sft_b100"), ("dpo_visual_b100", "sft_b100"), ("dpo_random_b100", "sft_b100"),
+               ("dpo_taxonomy_b100", "dpo_taxonomy_b100_plain"), ("sft_b100", "pretrained")]
 
 
 def per_image(row):

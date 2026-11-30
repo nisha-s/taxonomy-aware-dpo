@@ -64,6 +64,8 @@ def check_inputs(args, pairs_file):
 def check_same_settings(args, out):
     """A resumed run must use exactly the settings it started with (e.g. not a different LR by mistake)."""
     settings = {k: v for k, v in vars(args).items() if k != "name"} | {"lr": DPO_LR}
+    if not args.sft_weight:  # runs from before --sft_weight existed saved no such key
+        settings.pop("sft_weight")
     saved = out / "run_args.json"
     if saved.exists():
         assert read_json(saved) == settings, f"{out} was started with {read_json(saved)}, now {settings}"
@@ -108,6 +110,8 @@ def main():
     p.add_argument("--model", default=str(CKPT / "sft_merged"))
     p.add_argument("--pairs_dir", default=str(PAIRS))
     p.add_argument("--name", default=None, help="output folder under ckpt/ (default dpo_{variant}_s{seed})")
+    p.add_argument("--sft_weight", type=float, default=0.0,
+                   help="weight of an extra SFT loss on the chosen answer (0 = plain DPO, as in the full runs)")
     args = p.parse_args()
     assert EFFECTIVE_BATCH % args.batch_size == 0
 
@@ -139,6 +143,10 @@ def main():
         gradient_accumulation_steps=EFFECTIVE_BATCH // args.batch_size,
         warmup_steps=0.1,  # < 1 means a fraction of all steps
         beta=0.1,
+        # plain DPO, or DPO + an SFT loss on the chosen answer: keeps the correct answer likely (plain DPO pushed
+        # it from ~54% to ~5% in the full runs, see README)
+        loss_type=["sigmoid", "sft"] if args.sft_weight else ["sigmoid"],
+        loss_weights=[1.0, args.sft_weight] if args.sft_weight else None,
         max_length=None,  # never truncate: that could cut image tokens
         bf16=True,
         activation_checkpointing=True,
