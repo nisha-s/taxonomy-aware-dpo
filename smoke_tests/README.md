@@ -19,7 +19,8 @@ Two SFTs, same images and settings, different data format:
 |---|---|---|---|---|
 | Pretrained Qwen2.5-VL-3B | 43.9 | 36.7 | 36.9 | 36.0 |
 | SFT-b100, path-only | 90.5 | 40.7 | 37.7 | 36.3 |
-| SFT-b100, mixed-format | 90.2 | 40.5 | **58.4** | **40.2** |
+| SFT-b100, mixed-format | 90.2 | 40.5 | 58.4 | 40.2 |
+| mixed SFT + DPO-visual | 90.3 | **45.4** | **59.1** | **40.9** |
 | HiR² SFT + HiR² (their paper, their setup) | | | 35.4 | 32.8 |
 
 - Mixing in the multiple-choice format costs nothing in path form and lets the model use what it learned under the
@@ -33,5 +34,12 @@ Files: `b100/*__test.jsonl` (predictions), `b100/mcq_results_test_b100.csv` (all
     python src/eval/mcq_metrics.py --preds-dir smoke_tests/b100 --classes data/b100/classes.json \
         --out-dir smoke_tests/b100 --suffix _b100
 
-Not done (budget): DPO on top of SFT-b100. `dpo_taxonomy_b100` (with `--sft-weight 1.0`, on the path-only SFT) was
-stopped at checkpoint-100 on the Modal volume when we switched to the mixed-format SFT.
+DPO-visual (`--sft-weight 1.0`, fast settings) on the mixed SFT, checkpoint picked on seen-species val
+(checkpoint-100, 85.7% species vs 82.7-83.3% for the later ones). Against the mixed SFT (paired bootstrap, HCA):
+- path, unseen: **+4.9 (95% CI 4.0 to 5.9)**; species on unseen goes 45.8 -> 51.3. Path, seen: +0.0 (-0.5 to 0.5).
+- letter: +0.7 on seen (0.1 to 1.3) and +0.6 on unseen (0.1 to 1.2).
+- So the gain is on species the model never trained on, even though every wrong answer in the pairs was a seen
+  species. A second run of the same setting (same seed, Smitha's Modal) gave the same numbers within 0.1.
+- DPO-taxonomy and DPO-random on the mixed SFT: C's runs, to be added (`dpo_*_b100` rows in `mcq_metrics.py`).
+
+Comparisons: `b100/mcq_bootstrap_test_b100.csv` (HCA and leaf, both scorings, seen and unseen).

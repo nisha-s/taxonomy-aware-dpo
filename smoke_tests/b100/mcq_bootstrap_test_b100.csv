@@ -1,0 +1,17 @@
+model_a,model_b,scoring,classes,metric,mean_diff,ci_95_low,ci_95_high,p_value_two_sided
+dpo_visual_b100,sft_b100_mixed,path,seen,hca,0.0342,-0.4795,0.5479,0.94
+dpo_visual_b100,sft_b100_mixed,path,seen,leaf,0.1027,-0.3425,0.5822,0.7224
+dpo_visual_b100,sft_b100_mixed,path,unseen,hca,4.9408,3.9666,5.9499,0.0
+dpo_visual_b100,sft_b100_mixed,path,unseen,leaf,5.428,4.4537,6.437,0.0
+dpo_visual_b100,sft_b100_mixed,letter,seen,hca,0.6849,0.1027,1.2671,0.0234
+dpo_visual_b100,sft_b100_mixed,letter,seen,leaf,0.4452,0.0342,0.8904,0.0494
+dpo_visual_b100,sft_b100_mixed,letter,unseen,hca,0.6263,0.0696,1.183,0.0302
+dpo_visual_b100,sft_b100_mixed,letter,unseen,leaf,0.4175,0.0348,0.8351,0.0454
+sft_b100_mixed,sft_b100,path,seen,hca,-0.274,-1.0616,0.5479,0.549
+sft_b100_mixed,sft_b100,path,seen,leaf,-0.2055,-0.9589,0.5822,0.6542
+sft_b100_mixed,sft_b100,path,unseen,hca,-0.2088,-1.1482,0.7307,0.6918
+sft_b100_mixed,sft_b100,path,unseen,leaf,-0.2784,-1.183,0.6263,0.5784
+sft_b100_mixed,sft_b100,letter,seen,hca,20.7192,18.9384,22.5342,0.0
+sft_b100_mixed,sft_b100,letter,seen,leaf,6.5411,5.2397,7.8767,0.0
+sft_b100_mixed,sft_b100,letter,unseen,hca,3.9318,2.3312,5.5324,0.0
+sft_b100_mixed,sft_b100,letter,unseen,leaf,1.8441,0.7655,2.888,0.0004

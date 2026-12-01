@@ -6,7 +6,7 @@ Same definitions as utils/metric.py in their repo (CUB: all 4 levels, case-insen
   POR     share of levels right, averaged over images
   S-POR   share of levels right counting from the top until the first mistake
   TOR     share of consecutive level pairs that are both right
-plus accuracy per level, and paired bootstrap CIs on HCA and leaf (D's paired_bootstrap_ci, seed 42).
+plus accuracy per level, and paired bootstrap CIs on HCA and leaf for each scoring (D's paired_bootstrap_ci, seed 42).
 
 --classes optionally restricts to a set of species (for the seen/unseen split later), given as a JSON file
 {"name": [class_id, ...], ...}; every group is reported separately.
@@ -43,16 +43,19 @@ MODELS = [
     ("sft_b100", "letter", "SFT-b100 (their protocol: letter)"),
     ("sft_b100_mixed", "path", "SFT-b100 mixed-format (path)"),
     ("sft_b100_mixed", "letter", "SFT-b100 mixed-format (their protocol: letter)"),
-    ("dpo_random_b100", "path", "SFT-b100 + DPO (Random) (path)"),
-    ("dpo_visual_b100", "path", "SFT-b100 + DPO (Visual) (path)"),
-    ("dpo_taxonomy_b100", "path", "SFT-b100 + DPO (Taxonomy-Aware) (path)"),
-    ("dpo_taxonomy_b100_plain", "path", "SFT-b100 + plain DPO (Taxonomy-Aware, no SFT loss) (path)"),
+    # DPO-b100 runs start from sft_b100_mixed
+    ("dpo_random_b100", "path", "SFT-b100 mixed + DPO (Random) (path)"),
+    ("dpo_random_b100", "letter", "SFT-b100 mixed + DPO (Random) (their protocol: letter)"),
+    ("dpo_visual_b100", "path", "SFT-b100 mixed + DPO (Visual) (path)"),
+    ("dpo_visual_b100", "letter", "SFT-b100 mixed + DPO (Visual) (their protocol: letter)"),
+    ("dpo_taxonomy_b100", "path", "SFT-b100 mixed + DPO (Taxonomy-Aware) (path)"),
+    ("dpo_taxonomy_b100", "letter", "SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter)"),
 ]
 COMPARISONS = [("dpo_taxonomy", "dpo_visual"), ("dpo_taxonomy", "dpo_random"), ("dpo_taxonomy", "sft"),
                ("dpo_visual", "sft"), ("dpo_random", "sft"), ("sft", "pretrained"),
                ("dpo_taxonomy_b100", "dpo_visual_b100"), ("dpo_taxonomy_b100", "dpo_random_b100"),
-               ("dpo_taxonomy_b100", "sft_b100"), ("dpo_visual_b100", "sft_b100"), ("dpo_random_b100", "sft_b100"),
-               ("dpo_taxonomy_b100", "dpo_taxonomy_b100_plain"), ("sft_b100", "pretrained")]
+               ("dpo_taxonomy_b100", "sft_b100_mixed"), ("dpo_visual_b100", "sft_b100_mixed"),
+               ("dpo_random_b100", "sft_b100_mixed"), ("sft_b100_mixed", "sft_b100"), ("sft_b100", "pretrained")]
 
 
 def per_image(row):
@@ -123,14 +126,14 @@ def main():
 
     boot = []
     for a, b in COMPARISONS:
-        for group in groups:
-            ka, kb = (a, "path", group), (b, "path", group)
+        for scoring, group in [(s, g) for s in ["path", "letter"] for g in groups]:
+            ka, kb = (a, scoring, group), (b, scoring, group)
             if ka not in scored or kb not in scored:
                 continue
             for key in ["hca", "leaf"]:
                 res = paired_bootstrap_ci(scored[ka], scored[kb], metric_key=key,
                                           n_resamples=config["bootstrap"]["n_resamples"], seed=config["bootstrap"]["seed"])
-                boot.append({"model_a": a, "model_b": b, "classes": group, "metric": key,
+                boot.append({"model_a": a, "model_b": b, "scoring": scoring, "classes": group, "metric": key,
                              **{k: round(v, 4) for k, v in res.items()}})
     if boot:
         write_csv(boot, os.path.join(args.out_dir, f"mcq_bootstrap_test{args.suffix}.csv"))

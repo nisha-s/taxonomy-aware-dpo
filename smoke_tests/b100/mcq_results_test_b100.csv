@@ -9,3 +9,7 @@ SFT-b100 mixed-format (path),sft_b100_mixed,path,seen,2920,90.24,91.13,96.86,96.
 SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen,2874,40.47,45.82,82.09,79.82,74.47,98.75,93.91,89.87,45.82
 SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,seen,2920,58.39,72.71,87.23,82.0,78.53,97.71,94.11,84.38,72.71
 SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,unseen,2874,40.22,60.93,79.58,71.14,66.61,94.33,87.3,75.78,60.93
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,seen,2920,90.27,91.23,96.88,96.45,95.61,99.69,98.63,97.98,91.23
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,unseen,2874,45.41,51.25,83.86,81.22,76.63,98.75,93.81,91.61,51.25
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,seen,2920,59.08,73.15,87.44,82.42,78.82,98.05,94.01,84.55,73.15
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,unseen,2874,40.85,61.34,79.9,71.48,67.07,94.43,87.37,76.44,61.34
