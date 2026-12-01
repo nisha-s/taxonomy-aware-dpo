@@ -20,7 +20,10 @@ Two SFTs, same images and settings, different data format:
 | Pretrained Qwen2.5-VL-3B | 43.9 | 36.7 | 36.9 | 36.0 |
 | SFT-b100, path-only | 90.5 | 40.7 | 37.7 | 36.3 |
 | SFT-b100, mixed-format | 90.2 | 40.5 | 58.4 | 40.2 |
-| mixed SFT + DPO-visual | 90.3 | **45.4** | **59.1** | **40.9** |
+| mixed SFT + SFT-loss-only control | 90.6 | 40.3 | 58.7 | 40.1 |
+| mixed SFT + DPO-random | 90.5 | 43.6 | 59.1 | 41.2 |
+| mixed SFT + DPO-taxonomy | 90.2 | 45.0 | 59.0 | 41.1 |
+| mixed SFT + DPO-visual | 90.3 | **45.4** | 59.1 | 40.9 |
 | HiR² SFT + HiR² (their paper, their setup) | | | 35.4 | 32.8 |
 
 - Mixing in the multiple-choice format costs nothing in path form and lets the model use what it learned under the
@@ -32,14 +35,22 @@ Two SFTs, same images and settings, different data format:
 Files: `b100/*__test.jsonl` (predictions), `b100/mcq_results_test_b100.csv` (all metrics, per level).
 
     python src/eval/mcq_metrics.py --preds-dir smoke_tests/b100 --classes data/b100/classes.json \
-        --out-dir smoke_tests/b100 --suffix _b100
+        --out-dir smoke_tests/b100 --suffix _b100 --by-sister
 
-DPO-visual (`--sft-weight 1.0`, fast settings) on the mixed SFT, checkpoint picked on seen-species val
-(checkpoint-100, 85.7% species vs 82.7-83.3% for the later ones). Against the mixed SFT (paired bootstrap, HCA):
-- path, unseen: **+4.9 (95% CI 4.0 to 5.9)**; species on unseen goes 45.8 -> 51.3. Path, seen: +0.0 (-0.5 to 0.5).
-- letter: +0.7 on seen (0.1 to 1.3) and +0.6 on unseen (0.1 to 1.2).
-- So the gain is on species the model never trained on, even though every wrong answer in the pairs was a seen
-  species. A second run of the same setting (same seed, Smitha's Modal) gave the same numbers within 0.1.
-- DPO-taxonomy and DPO-random on the mixed SFT: C's runs, to be added (`dpo_*_b100` rows in `mcq_metrics.py`).
+DPO runs (`--sft-weight 1.0`, fast settings) on the mixed SFT, checkpoint picked on seen-species val (every run:
+checkpoint-100). The control is the DPO-visual run with `--dpo_weight 0`: same pairs and steps, SFT loss only.
+HCA differences, path scoring, unseen species (paired bootstrap, 95% CI):
+- vs mixed SFT: visual **+4.9 (4.0 to 6.0)**, taxonomy +4.6 (3.6 to 5.5), random +3.1 (2.3 to 4.0); control -0.1 (-0.4 to 0.1).
+- DPO-visual vs control: +5.1 (4.1 to 6.1), so the gain comes from the DPO loss, not from more SFT.
+- taxonomy vs random +1.4 (0.9 to 2.0); taxonomy vs visual -0.4 (-0.6 to -0.1). Seen species: all within 0.4 of SFT.
+- Letter scoring: +0.6 to +0.9 for every DPO run, on seen and unseen.
+- A second DPO-visual run (same settings, Smitha's Modal) gave the same numbers within 0.1.
 
-Comparisons: `b100/mcq_bootstrap_test_b100.csv` (HCA and leaf, both scorings, seen and unseen).
+Look-alike split (`--by-sister`: species sharing their genus with another CUB species, 113 of 200, fixed from the
+species list alone). Unseen species with a sister: untrained 35.8, SFT 34.7, control 34.4, random 37.4, taxonomy 38.8,
+visual 39.0 HCA (DPO-visual vs SFT +4.4, 3.1 to 5.6). Without a sister: 37.9, 47.8, 47.9, 51.5, 52.9, 53.5.
+
+Poster figure of fixed look-alike cases: `python src/analysis/lookalike_examples.py --cub /path/to/CUB_200_2011`
+-> `results/poster/lookalike_examples.jpg`.
+
+Comparisons: `b100/mcq_bootstrap_test_b100.csv` (HCA and leaf, both scorings, seen/unseen and the sister split).

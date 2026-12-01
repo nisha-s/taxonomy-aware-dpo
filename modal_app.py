@@ -265,10 +265,10 @@ def select_checkpoint(checkpoints: str | None = None, backend: str | None = None
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
 def dpo(variant: str, max_steps: int = -1, name: str | None = None, model: str | None = None,
         pairs_dir: str | None = None, sft_weight: float = 0.0, batch_size: int = 2,
-        gradient_checkpointing: bool = True):
+        gradient_checkpointing: bool = True, dpo_weight: float = 1.0):
     # no lr argument on purpose: it is fixed in src/dpo.py (DPO_LR), the same for all three runs
     cmd = ["python", "-u", "src/dpo.py", "--variant", variant, "--max_steps", str(max_steps),
-           "--sft_weight", str(sft_weight), "--batch_size", str(batch_size)]
+           "--sft_weight", str(sft_weight), "--dpo_weight", str(dpo_weight), "--batch_size", str(batch_size)]
     if not gradient_checkpointing:
         cmd += ["--no_gradient_checkpointing"]
     for flag, value in [("--name", name), ("--model", model), ("--pairs_dir", pairs_dir)]:

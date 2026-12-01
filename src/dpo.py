@@ -68,6 +68,8 @@ def check_same_settings(args, out):
     for key in ["sft_weight", "no_gradient_checkpointing"]:
         if not settings[key]:
             settings.pop(key)
+    if settings["dpo_weight"] == 1.0:
+        settings.pop("dpo_weight")
     saved = out / "run_args.json"
     if saved.exists():
         assert read_json(saved) == settings, f"{out} was started with {read_json(saved)}, now {settings}"
@@ -116,6 +118,8 @@ def main():
                    help="faster, needs more GPU memory (with --batch_size 4: ~5.6 s/step and 23.5 GB on an A100-40GB, vs ~13 s/step with the defaults)")
     p.add_argument("--sft_weight", type=float, default=0.0,
                    help="weight of an extra SFT loss on the chosen answer (0 = plain DPO, as in the full runs)")
+    p.add_argument("--dpo_weight", type=float, default=1.0,
+                   help="weight of the DPO loss; 0 with --sft_weight 1 = control run: the same steps, SFT loss only")
     args = p.parse_args()
     assert EFFECTIVE_BATCH % args.batch_size == 0
 
@@ -150,7 +154,7 @@ def main():
         # plain DPO, or DPO + an SFT loss on the chosen answer: keeps the correct answer likely (plain DPO pushed
         # it from ~54% to ~5% in the full runs, see README)
         loss_type=["sigmoid", "sft"] if args.sft_weight else ["sigmoid"],
-        loss_weights=[1.0, args.sft_weight] if args.sft_weight else None,
+        loss_weights=[args.dpo_weight, args.sft_weight] if args.sft_weight else None,
         max_length=None,  # never truncate: that could cut image tokens
         bf16=True,
         activation_checkpointing=not args.no_gradient_checkpointing,

@@ -179,5 +179,5 @@ modal run --detach modal_app.py::dpo --variant taxonomy --model /vol/ckpt/sft_b1
 modal run modal_app.py::select_checkpoint --config configs/eval_modal_b100.yaml --base-model /vol/ckpt/sft_b100_merged \
     --name select_dpo_taxonomy_b100 --checkpoints /vol/ckpt/dpo_taxonomy_b100/checkpoint-100,...
 modal run --detach modal_app.py::mcq_evaluate --model-path <best> --tag dpo_taxonomy_b100 --scoring path
-python src/eval/mcq_metrics.py --classes data/b100/classes.json --suffix _b100
+python src/eval/mcq_metrics.py --preds-dir smoke_tests/b100 --classes data/b100/classes.json --out-dir smoke_tests/b100 --suffix _b100 --by-sister
 ```

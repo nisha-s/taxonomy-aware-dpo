@@ -1,15 +1,91 @@
 model,tag,scoring,classes,n,hca,leaf,por,s_por,tor,acc_order,acc_family,acc_genus,acc_species
 Per-level classifiers seen species only (most likely option),classifier_levels_b100,probs,seen,2920,90.48,91.92,97.22,96.62,95.84,99.76,99.11,98.08,91.92
 Per-level classifiers seen species only (most likely option),classifier_levels_b100,probs,unseen,2874,0.0,0.0,50.87,50.21,35.78,93.63,79.89,29.96,0.0
+Per-level classifiers seen species only (most likely option),classifier_levels_b100,probs,seen_sister,1646,87.06,88.09,96.4,95.98,94.88,99.82,99.15,98.54,88.09
+Per-level classifiers seen species only (most likely option),classifier_levels_b100,probs,seen_no_sister,1274,94.9,96.86,98.27,97.45,97.1,99.69,99.06,97.49,96.86
+Per-level classifiers seen species only (most likely option),classifier_levels_b100,probs,unseen_sister,1607,0.0,0.0,59.41,58.79,46.65,95.46,88.61,53.58,0.0
+Per-level classifiers seen species only (most likely option),classifier_levels_b100,probs,unseen_no_sister,1267,0.0,0.0,40.04,39.33,21.99,91.32,68.82,0.0,0.0
+Pretrained (their protocol: letter),pretrained,letter,seen,2920,36.92,66.37,75.76,60.47,60.41,82.67,79.45,74.55,66.37
+Pretrained (their protocol: letter),pretrained,letter,unseen,2874,36.05,58.21,76.71,65.67,60.93,93.49,80.06,75.09,58.21
+Pretrained (their protocol: letter),pretrained,letter,seen_sister,1646,36.63,58.99,77.2,64.29,63.28,85.84,81.77,82.2,58.99
+Pretrained (their protocol: letter),pretrained,letter,seen_no_sister,1274,37.28,75.9,73.9,55.53,56.7,78.57,76.45,64.68,75.9
+Pretrained (their protocol: letter),pretrained,letter,unseen_sister,1607,34.04,46.73,76.79,69.38,62.85,97.14,82.33,80.96,46.73
+Pretrained (their protocol: letter),pretrained,letter,unseen_no_sister,1267,38.6,72.77,76.62,60.95,58.48,88.87,77.19,67.64,72.77
+Pretrained (path),pretrained,path,seen,2920,43.87,47.88,83.24,80.27,76.05,97.29,93.63,94.18,47.88
+Pretrained (path),pretrained,path,unseen,2874,36.71,42.41,80.56,75.65,71.89,94.54,91.89,93.39,42.41
+Pretrained (path),pretrained,path,seen_sister,1646,44.47,46.9,84.42,82.08,77.78,98.42,94.84,97.51,46.9
+Pretrained (path),pretrained,path,seen_no_sister,1274,43.09,49.14,81.73,77.92,73.81,95.84,92.07,89.87,49.14
+Pretrained (path),pretrained,path,unseen_sister,1607,35.78,40.57,80.94,77.19,72.64,95.96,92.35,94.9,40.57
+Pretrained (path),pretrained,path,unseen_no_sister,1267,37.88,44.75,80.07,73.7,70.93,92.74,91.32,91.48,44.75
 SFT-b100 (path),sft_b100,path,seen,2920,90.51,91.34,96.96,96.6,95.73,99.76,98.63,98.12,91.34
 SFT-b100 (path),sft_b100,path,unseen,2874,40.68,46.1,82.37,80.04,74.84,98.78,93.98,90.61,46.1
+SFT-b100 (path),sft_b100,path,seen_sister,1646,85.6,86.45,95.69,95.31,93.99,99.82,98.24,98.24,86.45
+SFT-b100 (path),sft_b100,path,seen_no_sister,1274,96.86,97.65,98.61,98.27,97.99,99.69,99.14,97.96,97.65
+SFT-b100 (path),sft_b100,path,unseen_sister,1607,34.79,36.59,82.09,81.33,75.46,99.44,97.57,94.77,36.59
+SFT-b100 (path),sft_b100,path,unseen_no_sister,1267,48.15,58.17,82.72,78.39,74.06,97.95,89.42,85.32,58.17
 SFT-b100 (their protocol: letter),sft_b100,letter,seen,2920,37.67,66.16,76.96,62.34,62.64,82.91,82.95,75.82,66.16
 SFT-b100 (their protocol: letter),sft_b100,letter,unseen,2874,36.29,59.08,77.34,66.36,61.75,93.53,82.05,74.7,59.08
+SFT-b100 (their protocol: letter),sft_b100,letter,seen_sister,1646,36.82,58.75,77.81,65.61,64.74,85.78,85.36,81.35,58.75
+SFT-b100 (their protocol: letter),sft_b100,letter,seen_no_sister,1274,38.78,75.75,75.86,58.1,59.92,79.2,79.83,68.68,75.75
+SFT-b100 (their protocol: letter),sft_b100,letter,unseen_sister,1607,35.72,47.98,77.75,71.13,64.3,97.64,85.13,80.27,47.98
+SFT-b100 (their protocol: letter),sft_b100,letter,unseen_no_sister,1267,37.02,73.16,76.82,60.32,58.51,88.32,78.14,67.64,73.16
 SFT-b100 mixed-format (path),sft_b100_mixed,path,seen,2920,90.24,91.13,96.86,96.46,95.57,99.76,98.63,97.91,91.13
 SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen,2874,40.47,45.82,82.09,79.82,74.47,98.75,93.91,89.87,45.82
+SFT-b100 mixed-format (path),sft_b100_mixed,path,seen_sister,1646,85.54,86.33,95.73,95.34,94.07,99.82,98.48,98.3,86.33
+SFT-b100 mixed-format (path),sft_b100_mixed,path,seen_no_sister,1274,96.31,97.33,98.31,97.9,97.51,99.69,98.82,97.41,97.33
+SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen_sister,1607,34.66,36.59,81.89,80.97,75.05,99.44,96.7,94.84,36.59
+SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen_no_sister,1267,47.83,57.54,82.34,78.35,73.74,97.87,90.37,83.58,57.54
 SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,seen,2920,58.39,72.71,87.23,82.0,78.53,97.71,94.11,84.38,72.71
 SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,unseen,2874,40.22,60.93,79.58,71.14,66.61,94.33,87.3,75.78,60.93
+SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,seen_sister,1646,53.95,63.43,86.18,82.32,78.72,97.39,95.38,88.52,63.43
+SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,seen_no_sister,1274,64.13,84.69,88.58,81.59,78.28,98.12,92.46,79.04,84.69
+SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,unseen_sister,1607,36.09,49.6,78.56,72.42,66.75,95.83,87.18,81.64,49.6
+SFT-b100 mixed-format (their protocol: letter),sft_b100_mixed,letter,unseen_no_sister,1267,45.46,75.3,80.88,69.51,66.43,92.42,87.45,68.35,75.3
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,seen,2920,90.45,91.51,96.96,96.45,95.67,99.73,98.56,98.05,91.51
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,unseen,2874,43.6,49.06,83.25,80.76,75.93,98.75,93.81,91.37,49.06
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,seen_sister,1646,86.09,86.88,95.9,95.5,94.33,99.76,98.54,98.42,86.88
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,seen_no_sister,1274,96.08,97.49,98.33,97.66,97.41,99.69,98.59,97.57,97.49
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,unseen_sister,1607,37.4,39.45,82.73,81.75,76.13,99.5,96.83,95.15,39.45
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,unseen_no_sister,1267,51.46,61.25,83.9,79.5,75.69,97.79,89.98,86.58,61.25
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,seen,2920,59.14,73.05,87.43,82.65,78.76,98.46,93.94,84.28,73.05
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,unseen,2874,41.16,61.13,79.94,71.68,67.29,94.43,87.51,76.69,61.13
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,seen_sister,1646,54.98,63.91,86.44,82.99,79.18,97.87,95.32,88.64,63.91
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,seen_no_sister,1274,64.52,84.85,88.72,82.22,78.21,99.22,92.15,78.65,84.85
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,unseen_sister,1607,36.78,49.84,78.89,72.81,67.25,96.02,86.93,82.76,49.84
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,unseen_no_sister,1267,46.72,75.45,81.27,70.24,67.35,92.42,88.24,68.98,75.45
 SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,seen,2920,90.27,91.23,96.88,96.45,95.61,99.69,98.63,97.98,91.23
 SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,unseen,2874,45.41,51.25,83.86,81.22,76.63,98.75,93.81,91.61,51.25
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,seen_sister,1646,85.54,86.45,95.7,95.28,94.03,99.76,98.36,98.24,86.45
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,seen_no_sister,1274,96.39,97.41,98.41,97.96,97.65,99.61,98.98,97.65,97.41
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,unseen_sister,1607,39.02,41.32,83.2,82.09,76.64,99.5,96.76,95.21,41.32
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,unseen_no_sister,1267,53.51,63.85,84.69,80.11,76.61,97.79,90.06,87.06,63.85
 SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,seen,2920,59.08,73.15,87.44,82.42,78.82,98.05,94.01,84.55,73.15
 SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,unseen,2874,40.85,61.34,79.9,71.48,67.07,94.43,87.37,76.44,61.34
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,seen_sister,1646,54.68,63.97,86.39,82.65,79.06,97.51,95.38,88.7,63.97
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,seen_no_sister,1274,64.76,85.01,88.8,82.12,78.52,98.74,92.23,79.2,85.01
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,unseen_sister,1607,36.71,50.22,78.95,72.76,67.21,96.02,87.12,82.45,50.22
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,unseen_no_sister,1267,46.09,75.45,81.1,69.85,66.9,92.42,87.69,68.82,75.45
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,seen,2920,90.17,91.16,96.87,96.4,95.59,99.66,98.6,98.05,91.16
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,unseen,2874,45.02,50.84,83.75,81.12,76.51,98.71,93.88,91.58,50.84
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,seen_sister,1646,85.48,86.33,95.7,95.29,94.05,99.76,98.42,98.3,86.33
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,seen_no_sister,1274,96.23,97.41,98.37,97.82,97.59,99.53,98.82,97.72,97.41
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,unseen_sister,1607,38.83,41.07,83.14,82.08,76.62,99.5,96.76,95.21,41.07
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,unseen_no_sister,1267,52.88,63.22,84.53,79.89,76.37,97.71,90.21,86.98,63.22
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,seen,2920,58.97,72.84,87.35,82.41,78.73,98.12,93.9,84.52,72.84
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,unseen,2874,41.06,61.41,79.89,71.53,67.12,94.4,87.37,76.37,61.41
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,seen_sister,1646,54.68,63.49,86.28,82.72,79.04,97.57,95.26,88.82,63.49
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,seen_no_sister,1274,64.52,84.93,88.72,82.01,78.34,98.82,92.15,78.96,84.93
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,unseen_sister,1607,37.09,50.34,78.92,72.82,67.27,95.96,86.93,82.45,50.34
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,unseen_no_sister,1267,46.09,75.45,81.12,69.89,66.93,92.42,87.92,68.67,75.45
+SFT-b100 mixed + SFT-loss-only control (path),sft_only_b100,path,seen,2920,90.55,91.4,96.98,96.59,95.75,99.76,98.73,98.01,91.4
+SFT-b100 mixed + SFT-loss-only control (path),sft_only_b100,path,unseen,2874,40.33,45.58,82.13,79.89,74.58,98.75,94.02,90.19,45.58
+SFT-b100 mixed + SFT-loss-only control (path),sft_only_b100,path,seen_sister,1646,85.97,86.76,95.88,95.5,94.29,99.82,98.6,98.36,86.76
+SFT-b100 mixed + SFT-loss-only control (path),sft_only_b100,path,seen_no_sister,1274,96.47,97.41,98.39,98.0,97.65,99.69,98.9,97.57,97.41
+SFT-b100 mixed + SFT-loss-only control (path),sft_only_b100,path,unseen_sister,1607,34.35,36.28,81.85,80.94,75.01,99.44,96.83,94.84,36.28
+SFT-b100 mixed + SFT-loss-only control (path),sft_only_b100,path,unseen_no_sister,1267,47.91,57.38,82.5,78.55,74.03,97.87,90.45,84.29,57.38
+SFT-b100 mixed + SFT-loss-only control (their protocol: letter),sft_only_b100,letter,seen,2920,58.73,72.81,87.31,82.18,78.73,97.71,94.25,84.49,72.81
+SFT-b100 mixed + SFT-loss-only control (their protocol: letter),sft_only_b100,letter,unseen,2874,40.12,60.93,79.56,71.01,66.52,94.22,87.2,75.89,60.93
+SFT-b100 mixed + SFT-loss-only control (their protocol: letter),sft_only_b100,letter,seen_sister,1646,54.5,63.67,86.3,82.55,79.0,97.39,95.38,88.76,63.67
+SFT-b100 mixed + SFT-loss-only control (their protocol: letter),sft_only_b100,letter,seen_no_sister,1274,64.21,84.62,88.62,81.71,78.39,98.12,92.78,78.96,84.62
+SFT-b100 mixed + SFT-loss-only control (their protocol: letter),sft_only_b100,letter,unseen_sister,1607,36.15,49.66,78.56,72.34,66.67,95.83,86.93,81.83,49.66
+SFT-b100 mixed + SFT-loss-only control (their protocol: letter),sft_only_b100,letter,unseen_no_sister,1267,45.15,75.22,80.82,69.32,66.32,92.19,87.53,68.35,75.22
