@@ -19,6 +19,7 @@ from eval.metrics import paired_bootstrap_ci, preds_path, score_preds  # noqa: E
 
 DEFAULT_MODELS = [
     ("classifier", "species_only", "Classifier + Lookup"),  # B's baseline (src/classifier.py)
+    ("classifier_levels", "path", "Per-level classifiers"),  # one classifier per level (src/level_classifiers.py)
     ("pretrained", "species_only", "Pretrained (Species + Lookup)"),
     ("pretrained", "path", "Pretrained (Unrestricted)"),
     ("sft", "species_only", "SFT (Species + Lookup)"),

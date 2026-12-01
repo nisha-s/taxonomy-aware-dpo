@@ -1,5 +1,6 @@
 model_label,tag,mode,num_images,species_accuracy,full_path_accuracy,path_validity,tree_distance_all,tree_distance_errors_only,parse_failures
 Classifier + Lookup,classifier,species_only,5794,86.11,86.11,100.0,0.4874,3.5081,0
+Per-level classifiers,classifier_levels,path,5794,86.11,83.36,94.25,0.4874,3.5081,0
 Pretrained (Species + Lookup),pretrained,species_only,5794,29.55,29.55,45.74,4.9258,6.9917,3144
 Pretrained (Unrestricted),pretrained,path,5794,0.02,0.02,0.02,7.9986,8.0,0
 SFT (Species + Lookup),sft,species_only,5794,54.04,54.04,80.26,2.5299,5.5043,1144

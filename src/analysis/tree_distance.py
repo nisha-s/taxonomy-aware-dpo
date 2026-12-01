@@ -30,6 +30,7 @@ from eval.metrics import TaxonomyEvaluator, preds_path, score_preds  # noqa: E40
 # (tag, mode, label). Same tags and labels as src/eval/summarize.py
 MODELS = [
     ("classifier", "species_only", "Classifier + Lookup"),
+    ("classifier_levels", "path", "Per-level classifiers"),
     ("pretrained", "path", "Pretrained (Unrestricted)"),
     ("sft", "path", "SFT (Unrestricted)"),
     ("dpo_random", "path", "SFT + DPO (Random)"),
