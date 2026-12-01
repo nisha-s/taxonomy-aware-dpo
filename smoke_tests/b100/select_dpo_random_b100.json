@@ -1,0 +1,67 @@
+{
+  "split": "val",
+  "mode": "path",
+  "limit": null,
+  "best": {
+    "checkpoint": "/vol/ckpt/dpo_b100_random/checkpoint-100",
+    "merged_dir": "/vol/ckpt/select_merged/dpo_b100_random_checkpoint-100",
+    "num_images": 300,
+    "species_accuracy": 86.0,
+    "full_path_accuracy": 85.33333333333334,
+    "path_validity": 95.66666666666667,
+    "tree_distance_all": 0.5666666666666667,
+    "tree_distance_errors_only": 4.0476190476190474,
+    "parse_failures": 0,
+    "parse_failure_rate": 0.0
+  },
+  "results": [
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_random/checkpoint-100",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_random_checkpoint-100",
+      "num_images": 300,
+      "species_accuracy": 86.0,
+      "full_path_accuracy": 85.33333333333334,
+      "path_validity": 95.66666666666667,
+      "tree_distance_all": 0.5666666666666667,
+      "tree_distance_errors_only": 4.0476190476190474,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    },
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_random/checkpoint-200",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_random_checkpoint-200",
+      "num_images": 300,
+      "species_accuracy": 86.0,
+      "full_path_accuracy": 85.0,
+      "path_validity": 95.33333333333334,
+      "tree_distance_all": 0.56,
+      "tree_distance_errors_only": 4.0,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    },
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_random/checkpoint-300",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_random_checkpoint-300",
+      "num_images": 300,
+      "species_accuracy": 85.33333333333334,
+      "full_path_accuracy": 83.66666666666667,
+      "path_validity": 94.33333333333334,
+      "tree_distance_all": 0.58,
+      "tree_distance_errors_only": 3.9545454545454546,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    },
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_random/checkpoint-338",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_random_checkpoint-338",
+      "num_images": 300,
+      "species_accuracy": 84.66666666666667,
+      "full_path_accuracy": 83.0,
+      "path_validity": 94.0,
+      "tree_distance_all": 0.6,
+      "tree_distance_errors_only": 3.9130434782608696,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    }
+  ]
+}
