@@ -28,13 +28,16 @@ from eval.metrics import paired_bootstrap_ci, preds_path  # noqa: E402
 
 # (tag, scoring, label)
 MODELS = [
+    ("classifier_levels", "probs", "Per-level classifiers (most likely option)"),
+    ("classifier_levels_b100", "probs", "Per-level classifiers seen species only (most likely option)"),
     ("pretrained", "letter", "Pretrained (their protocol: letter)"),
     ("pretrained", "path", "Pretrained (path)"),
     ("sft", "path", "SFT (path)"),
+    ("sft", "letter", "SFT (their protocol: letter)"),
     ("dpo_random", "path", "SFT + DPO (Random) (path)"),
     ("dpo_visual", "path", "SFT + DPO (Visual) (path)"),
     ("dpo_taxonomy", "path", "SFT + DPO (Taxonomy-Aware) (path)"),
-    ("pretrained_7b", "letter", "Pretrained 7B (their protocol: letter), check vs paper"),
+    ("pretrained_7b", "letter", "Pretrained 7B (their protocol: letter) check vs paper"),
     # trained on the 100 seen species only (src/b100.py); report with --classes data/b100/classes.json
     ("sft_b100", "path", "SFT-b100 (path)"),
     ("sft_b100", "letter", "SFT-b100 (their protocol: letter)"),

@@ -1,5 +1,6 @@
 label,tag,mode,n,n_errors,d2,d4,d6,d8,unreadable,mean_distance_all,mean_distance_errors
 Classifier + Lookup,classifier,species_only,5794,805,377,279,119,30,0,0.4874,3.5081
+Per-level classifiers,classifier_levels,path,5794,805,377,279,119,30,0,0.4874,3.5081
 Pretrained (Unrestricted),pretrained,path,5794,5793,0,0,0,0,5793,7.9986,8.0
 SFT (Unrestricted),sft,path,5794,933,534,240,100,19,40,0.535,3.3226
 SFT + DPO (Random),dpo_random,path,5794,920,530,224,93,13,60,0.5347,3.3674
