@@ -8,6 +8,7 @@ Same definitions as utils/metric.py in their repo (CUB: all 4 levels, case-insen
   TOR     share of consecutive level pairs that are both right
 plus accuracy per level, and paired bootstrap CIs on HCA and leaf for each scoring (D's paired_bootstrap_ci, seed 42).
 
+--by-sister also splits every group into species that share their genus with another CUB species and the rest.
 --classes optionally restricts to a set of species (for the seen/unseen split later), given as a JSON file
 {"name": [class_id, ...], ...}; every group is reported separately.
 
@@ -23,7 +24,7 @@ import sys
 
 SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SRC_DIR)
-from common import load_config, load_images, read_jsonl  # noqa: E402
+from common import load_config, load_images, load_taxonomy, read_jsonl  # noqa: E402
 from eval.metrics import paired_bootstrap_ci, preds_path  # noqa: E402
 
 # (tag, scoring, label)
@@ -50,12 +51,18 @@ MODELS = [
     ("dpo_visual_b100", "letter", "SFT-b100 mixed + DPO (Visual) (their protocol: letter)"),
     ("dpo_taxonomy_b100", "path", "SFT-b100 mixed + DPO (Taxonomy-Aware) (path)"),
     ("dpo_taxonomy_b100", "letter", "SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter)"),
+    # control: the DPO-visual run with the DPO loss switched off (--dpo_weight 0), only the SFT loss is left
+    ("sft_only_b100", "path", "SFT-b100 mixed + SFT-loss-only control (path)"),
+    ("sft_only_b100", "letter", "SFT-b100 mixed + SFT-loss-only control (their protocol: letter)"),
 ]
 COMPARISONS = [("dpo_taxonomy", "dpo_visual"), ("dpo_taxonomy", "dpo_random"), ("dpo_taxonomy", "sft"),
                ("dpo_visual", "sft"), ("dpo_random", "sft"), ("sft", "pretrained"),
                ("dpo_taxonomy_b100", "dpo_visual_b100"), ("dpo_taxonomy_b100", "dpo_random_b100"),
                ("dpo_taxonomy_b100", "sft_b100_mixed"), ("dpo_visual_b100", "sft_b100_mixed"),
-               ("dpo_random_b100", "sft_b100_mixed"), ("sft_b100_mixed", "sft_b100"), ("sft_b100", "pretrained")]
+               ("dpo_random_b100", "sft_b100_mixed"), ("sft_b100_mixed", "sft_b100"), ("sft_b100", "pretrained"),
+               ("sft_b100_mixed", "pretrained"), ("dpo_visual_b100", "pretrained"),
+               ("sft_only_b100", "sft_b100_mixed"), ("dpo_visual_b100", "sft_only_b100"),
+               ("dpo_taxonomy_b100", "sft_only_b100"), ("dpo_random_b100", "sft_only_b100")]
 
 
 def per_image(row):
@@ -93,6 +100,8 @@ def main():
     p.add_argument("--out-dir", default="results")
     p.add_argument("--preds-dir", default=None, help="default: paths.preds_dir in the config")
     p.add_argument("--suffix", default="", help="added to the output file names, e.g. _b100")
+    p.add_argument("--by-sister", action="store_true",
+                   help="also split each group into species with / without a sister species (same genus) in CUB")
     args = p.parse_args()
 
     config = load_config(args.config)
@@ -101,6 +110,14 @@ def main():
     groups = {"all": None}
     if args.classes:
         groups = {name: set(ids) for name, ids in json.load(open(args.classes)).items()}
+    if args.by_sister:  # fixed from the species list alone, no model output involved
+        genera = [t["genus"] for t in load_taxonomy()]
+        sister = {c + 1 for c, g in enumerate(genera) if genera.count(g) > 1}
+        everything = set(range(1, len(genera) + 1))
+        for name, ids in list(groups.items()):
+            ids = ids or everything
+            groups[f"{name}_sister"] = ids & sister
+            groups[f"{name}_no_sister"] = ids - sister
 
     results, scored = [], {}
     for tag, scoring, label in MODELS:
