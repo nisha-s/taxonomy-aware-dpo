@@ -1,0 +1,67 @@
+{
+  "split": "val",
+  "mode": "path",
+  "limit": null,
+  "best": {
+    "checkpoint": "/vol/ckpt/dpo_b100_taxonomy/checkpoint-100",
+    "merged_dir": "/vol/ckpt/select_merged/dpo_b100_taxonomy_checkpoint-100",
+    "num_images": 300,
+    "species_accuracy": 85.66666666666667,
+    "full_path_accuracy": 84.66666666666667,
+    "path_validity": 95.33333333333334,
+    "tree_distance_all": 0.58,
+    "tree_distance_errors_only": 4.046511627906977,
+    "parse_failures": 0,
+    "parse_failure_rate": 0.0
+  },
+  "results": [
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_taxonomy/checkpoint-100",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_taxonomy_checkpoint-100",
+      "num_images": 300,
+      "species_accuracy": 85.66666666666667,
+      "full_path_accuracy": 84.66666666666667,
+      "path_validity": 95.33333333333334,
+      "tree_distance_all": 0.58,
+      "tree_distance_errors_only": 4.046511627906977,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    },
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_taxonomy/checkpoint-200",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_taxonomy_checkpoint-200",
+      "num_images": 300,
+      "species_accuracy": 83.33333333333334,
+      "full_path_accuracy": 81.66666666666667,
+      "path_validity": 92.0,
+      "tree_distance_all": 0.6733333333333333,
+      "tree_distance_errors_only": 4.04,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    },
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_taxonomy/checkpoint-300",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_taxonomy_checkpoint-300",
+      "num_images": 300,
+      "species_accuracy": 83.0,
+      "full_path_accuracy": 81.33333333333333,
+      "path_validity": 91.66666666666666,
+      "tree_distance_all": 0.7,
+      "tree_distance_errors_only": 4.117647058823529,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    },
+    {
+      "checkpoint": "/vol/ckpt/dpo_b100_taxonomy/checkpoint-338",
+      "merged_dir": "/vol/ckpt/select_merged/dpo_b100_taxonomy_checkpoint-338",
+      "num_images": 300,
+      "species_accuracy": 83.0,
+      "full_path_accuracy": 81.33333333333333,
+      "path_validity": 91.66666666666666,
+      "tree_distance_all": 0.7,
+      "tree_distance_errors_only": 4.117647058823529,
+      "parse_failures": 0,
+      "parse_failure_rate": 0.0
+    }
+  ]
+}
