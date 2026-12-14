@@ -340,6 +340,17 @@ def make_split(split_seed: int = 7, seed: int = 1):
     print(f"[make_split] done; retrieve with: modal volume get tadpo-vol /gen/{run_name} <dest>")
 
 
+# score the committed mcq preds (src/eval/mcq_metrics.py) on Modal CPU: writes the seen/unseen HCA + bootstrap
+# CSVs to out_dir on the volume (default /vol/results/<run>), retrieve with `modal volume get`.
+@app.function(image=image, volumes={VOLUME_PATH: volume}, timeout=60 * 60)
+def mcq_metrics(config: str, classes: str, preds_dir: str, out_dir: str, suffix: str = "", by_sister: bool = False):
+    cmd = ["python", "src/eval/mcq_metrics.py", "--config", config, "--classes", classes,
+           "--preds-dir", preds_dir, "--out-dir", out_dir, "--suffix", suffix]
+    if by_sister:
+        cmd += ["--by-sister"]
+    run_and_commit(cmd)
+
+
 # plain `modal run modal_app.py` just prints usage, never starts a gpu
 @app.local_entrypoint()
 def main():
