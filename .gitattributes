@@ -1,0 +1,4 @@
+# Keep JSONL data/pairs LF on every platform: self_negatives builds a MANIFEST of content hashes,
+# and CRLF round-tripping through git on Windows breaks that check.
+*.jsonl text eol=lf
+*.json text eol=lf

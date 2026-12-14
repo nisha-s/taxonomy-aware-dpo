@@ -312,6 +312,34 @@ def self_negatives(model_path: str, out_dir: str, config: str = "configs/eval_mo
     run_and_commit(base + ["build"] + rest)
 
 
+# frozen-vision-encoder features (src/features.py): one 2048-d vector per image -> /vol/features/{split}.npy.
+# split-independent, so run once; a split whose .npy already exists is skipped, so a rerun resumes.
+@app.function(image=image, gpu=GPU, volumes={VOLUME_PATH: volume}, timeout=4 * 60 * 60)
+def extract_features():
+    run_and_commit(["python", "src/features.py"])
+
+
+# generate a seen/unseen split (src/b100.py) + its sweep configs (src/sweep_configs.py) on Modal CPU.
+# both write into the ephemeral repo copy, so the outputs are copied onto the volume under /vol/gen/<run>/
+# for retrieval with `modal volume get tadpo-vol /gen/<run> ...`. needs /vol/features (run extract_features first).
+@app.function(image=image, volumes={VOLUME_PATH: volume}, timeout=60 * 60)
+def make_split(split_seed: int = 7, seed: int = 1):
+    split_name = "b100" if split_seed == 42 else f"b100_split{split_seed}"
+    run_name = f"{split_name}_s{seed}"
+    run_and_commit(["python", "src/b100.py", "--split-seed", str(split_seed)])
+    run_and_commit(["python", "src/sweep_configs.py", "--split-seed", str(split_seed), "--seed", str(seed)])
+    gen = f"{VOLUME_PATH}/gen/{run_name}"
+    for src, dst in [
+        (f"{REMOTE_REPO}/data/{split_name}", f"{gen}/data/{split_name}"),
+        (f"{REMOTE_REPO}/pairs/{split_name}", f"{gen}/pairs/{split_name}"),
+        (f"{REMOTE_REPO}/configs/sweep/{run_name}", f"{gen}/configs/sweep/{run_name}"),
+    ]:
+        shutil.copytree(src, dst, dirs_exist_ok=True)
+        print(f"[make_split] copied {src} -> {dst}")
+    volume.commit()
+    print(f"[make_split] done; retrieve with: modal volume get tadpo-vol /gen/{run_name} <dest>")
+
+
 # plain `modal run modal_app.py` just prints usage, never starts a gpu
 @app.local_entrypoint()
 def main():
