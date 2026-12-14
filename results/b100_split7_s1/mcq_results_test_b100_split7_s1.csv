@@ -1,0 +1,11 @@
+model,tag,scoring,classes,n,hca,leaf,por,s_por,tor,acc_order,acc_family,acc_genus,acc_species
+SFT-b100 mixed-format (path),sft_b100_mixed,path,seen,2874,92.0,93.08,97.31,96.9,96.09,99.83,98.3,98.05,93.08
+SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen,2920,43.97,49.49,82.63,80.11,75.15,98.7,94.04,88.29,49.49
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,seen,2874,91.51,93.11,97.17,96.55,95.76,99.72,98.02,97.84,93.11
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,unseen,2920,47.09,52.95,83.87,81.19,76.58,99.04,94.04,89.45,52.95
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,seen,2874,91.3,92.8,97.09,96.47,95.66,99.69,98.02,97.84,92.8
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,unseen,2920,47.95,53.6,84.23,81.64,77.07,99.18,94.04,90.1,53.6
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,seen,2874,91.23,92.76,97.09,96.46,95.64,99.72,98.02,97.84,92.76
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,unseen,2920,47.84,53.49,84.22,81.64,77.03,99.25,94.14,90.0,53.49
+SFT-b100 mixed + DPO (Self) (path),dpo_self_b100,path,seen,2874,91.3,92.76,97.13,96.56,95.7,99.83,98.09,97.84,92.76
+SFT-b100 mixed + DPO (Self) (path),dpo_self_b100,path,unseen,2920,47.77,53.6,84.18,81.5,77.0,98.97,94.01,90.14,53.6
