@@ -1,9 +1,19 @@
 model,tag,scoring,classes,n,hca,leaf,por,s_por,tor,acc_order,acc_family,acc_genus,acc_species
-Per-level classifiers (most likely option),classifier_levels,probs,all,5794,87.52,88.94,95.99,95.37,94.13,99.81,98.22,96.98,88.94
-Pretrained (their protocol: letter),pretrained,letter,all,5794,36.49,62.32,76.23,63.05,60.67,88.04,79.75,74.82,62.32
-Pretrained (path),pretrained,path,all,5794,40.32,45.17,81.91,77.98,73.98,95.93,92.77,93.79,45.17
-SFT (path),sft,path,all,5794,87.63,88.71,95.93,95.42,94.29,99.67,97.91,97.43,88.71
-SFT (their protocol: letter),sft,letter,all,5794,37.73,62.77,77.46,64.72,62.65,88.71,81.34,77.01,62.77
-SFT + DPO (Visual) (path),dpo_visual,path,all,5794,87.57,88.89,95.95,95.38,94.22,99.71,97.74,97.48,88.89
-SFT + DPO (Taxonomy-Aware) (path),dpo_taxonomy,path,all,5794,87.4,88.76,95.88,95.28,94.11,99.69,97.64,97.41,88.76
-Pretrained 7B (their protocol: letter) check vs paper,pretrained_7b,letter,all,5794,43.18,64.84,80.62,70.31,67.62,92.35,87.47,77.8,64.84
+SFT-b100 mixed-format (path),sft_b100_mixed,path,seen,2920,90.24,91.13,96.88,96.5,95.62,99.76,98.73,97.91,91.13
+SFT-b100 mixed-format (path),sft_b100_mixed,path,unseen,2874,40.61,45.96,82.14,79.85,74.57,98.71,93.95,89.94,45.96
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,seen,2920,90.45,91.51,96.96,96.45,95.67,99.73,98.56,98.05,91.51
+SFT-b100 mixed + DPO (Random) (path),dpo_random_b100,path,unseen,2874,43.6,49.06,83.25,80.76,75.93,98.75,93.81,91.37,49.06
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,seen,2920,59.14,73.05,87.43,82.65,78.76,98.46,93.94,84.28,73.05
+SFT-b100 mixed + DPO (Random) (their protocol: letter),dpo_random_b100,letter,unseen,2874,41.16,61.13,79.94,71.68,67.29,94.43,87.51,76.69,61.13
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,seen,2920,90.27,91.23,96.88,96.45,95.61,99.69,98.63,97.98,91.23
+SFT-b100 mixed + DPO (Visual) (path),dpo_visual_b100,path,unseen,2874,45.41,51.25,83.86,81.22,76.63,98.75,93.81,91.61,51.25
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,seen,2920,59.08,73.15,87.44,82.42,78.82,98.05,94.01,84.55,73.15
+SFT-b100 mixed + DPO (Visual) (their protocol: letter),dpo_visual_b100,letter,unseen,2874,40.85,61.34,79.9,71.48,67.07,94.43,87.37,76.44,61.34
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,seen,2920,90.17,91.16,96.87,96.4,95.59,99.66,98.6,98.05,91.16
+SFT-b100 mixed + DPO (Taxonomy-Aware) (path),dpo_taxonomy_b100,path,unseen,2874,45.02,50.84,83.75,81.12,76.51,98.71,93.88,91.58,50.84
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,seen,2920,58.97,72.84,87.35,82.41,78.73,98.12,93.9,84.52,72.84
+SFT-b100 mixed + DPO (Taxonomy-Aware) (their protocol: letter),dpo_taxonomy_b100,letter,unseen,2874,41.06,61.41,79.89,71.53,67.12,94.4,87.37,76.37,61.41
+SFT-b100 mixed + DPO (Self) (path),dpo_self_b100,path,seen,2920,90.38,91.27,96.95,96.53,95.7,99.79,98.66,98.08,91.27
+SFT-b100 mixed + DPO (Self) (path),dpo_self_b100,path,unseen,2874,44.85,50.56,83.7,81.1,76.44,98.75,93.84,91.65,50.56
+SFT-b100 mixed + DPO (Self) (their protocol: letter),dpo_self_b100,letter,seen,2920,58.9,73.05,87.28,82.08,78.61,97.71,93.84,84.52,73.05
+SFT-b100 mixed + DPO (Self) (their protocol: letter),dpo_self_b100,letter,unseen,2874,40.64,61.2,79.88,71.39,67.06,94.36,87.47,76.48,61.2
